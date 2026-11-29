@@ -32,7 +32,9 @@
 .lf-chapter {
   position: relative;
   padding-inline: var(--page-gutter, clamp(1rem, 3.6vw, 4.5rem));
-  scroll-margin-top: calc(var(--header-height, 76px) + 1rem);
+  /* Shared html scroll-padding already reserves the sticky header. A second
+     chapter scroll-margin doubled the offset (~192px on desktop). */
+  scroll-margin-top: 0;
 }
 .lf-hero {
   min-height: max(690px, calc(100svh - var(--header-height, 76px)));

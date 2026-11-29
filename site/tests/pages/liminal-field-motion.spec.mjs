@@ -6,6 +6,18 @@ async function countStrokes(page) {
   return page.evaluate(() => window.__liminalTestStrokeCount || 0);
 }
 
+async function expectCanvasReady(page) {
+  // A constantly redrawn canvas can make Playwright's locator.waitForSelector
+  // protocol intermittently stall on CI Chromium. Read the DOM directly;
+  // readiness is still asserted, not assumed or bypassed.
+  await expect.poll(() => page.evaluate(() => {
+    const stage = document.querySelector('[data-liminal-field]');
+    return Boolean(stage && stage.dataset.fieldMode === 'home'
+      && stage.dataset.fieldRenderer === 'canvas'
+      && stage.querySelector('canvas[data-liminal-canvas]')?.width > 1);
+  }), { message: 'the real Canvas field must initialize before measuring it' }).toBe(true);
+}
+
 async function installStrokeProbe(page) {
   await page.addInitScript(() => {
     window.__liminalTestStrokeCount = 0;
@@ -26,7 +38,7 @@ for (const { width, height, frameCap, strokesPerFrame } of [
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await installStrokeProbe(page);
     await page.goto(ROOT);
-    await expect(page.locator('[data-liminal-field]')).toHaveAttribute('data-field-renderer', 'canvas');
+    await expectCanvasReady(page);
     await expect.poll(() => countStrokes(page)).toBeGreaterThan(0);
 
     const start = await countStrokes(page);
@@ -46,8 +58,7 @@ test('Liminal Field stops drawing when paused, hidden or reduced-motion is enabl
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await installStrokeProbe(page);
   await page.goto(ROOT);
-  const stage = page.locator('[data-liminal-field]');
-  await expect(stage).toHaveAttribute('data-field-renderer', 'canvas');
+  await expectCanvasReady(page);
   await expect.poll(() => countStrokes(page)).toBeGreaterThan(0);
 
   // The stage was already asserted above. Direct page.evaluate avoids a second
