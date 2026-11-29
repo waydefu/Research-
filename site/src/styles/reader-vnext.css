@@ -105,7 +105,7 @@
 
 .research-inner-article .reader-mobile-toc{display:none}
 .research-inner-article .document :is(.public-article,.original-record,.article-content,.source-review,.reader-materials,.related){min-width:0}
-.research-inner-article .document :is(.public-article,.article-content,.source-review) :is(p,ul,ol,blockquote){max-width:70ch}
+.research-inner-article .document :is(.public-article,.article-content,.source-review) :is(p,ul,ol,blockquote){max-width:70ch;max-width:38ic}
 .research-inner-article .document :is(.public-article,.article-content){font-size:clamp(1.0625rem,1.18vw,1.125rem);line-height:1.96}
 .research-inner-article .document .article-content{width:100%;max-width:none;overflow-wrap:anywhere;word-break:normal;line-break:strict}
 .research-inner-article .document .article-content>h1:first-child{display:none}
@@ -212,10 +212,10 @@
   .research-inner-article .reader-mobile-toc>summary{cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:.96rem;color:var(--reader-cyan)}
   .research-inner-article .reader-mobile-toc>summary span{font-size:.76rem;color:var(--reader-muted)}
   .research-inner-article .reader-mobile-toc .toc{display:grid;gap:5px;list-style:none;margin:0;padding:4px 0 18px}
-  .research-inner-article .reader-mobile-toc .toc li{border-left:1px solid var(--reader-rule);padding:7px 0 7px 15px}
+  .research-inner-article .reader-mobile-toc .toc li{border-left:1px solid var(--reader-rule);padding:2px 0 2px 15px}
   .research-inner-article .reader-mobile-toc .toc .depth-3{padding-left:25px}
   .research-inner-article .reader-mobile-toc .toc .depth-4{padding-left:35px}
-  .research-inner-article .reader-mobile-toc .toc a{display:inline-block;min-height:36px;color:var(--reader-ink);line-height:1.65;text-decoration:none}
+  .research-inner-article .reader-mobile-toc .toc a{display:flex;align-items:center;min-height:44px;color:var(--reader-ink);line-height:1.65;text-decoration:none}
   .research-inner-article .document :is(.public-article,.article-content){font-size:1.0625rem}
   .research-inner-article .document .article-content pre{padding:15px;font-size:.8rem}
   .research-inner-article .document .article-content table{min-width:max-content;table-layout:auto}
@@ -228,7 +228,7 @@
   .research-inner-article .document-title h1{font-size:2rem}
   .research-inner-article .provenance{font-size:.76rem}
   .research-inner-article .document :is(.public-article,.article-content){font-size:1.0625rem;line-height:1.95}
-  .research-inner-article .document .article-content pre{font-size:.77rem}
+  .research-inner-article .document .article-content pre{font-size:.875rem}
   .research-inner-article .document :is(.public-article,.article-content) h2{font-size:1.55rem}
 }
 @media(prefers-reduced-motion:reduce){

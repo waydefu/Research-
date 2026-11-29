@@ -291,3 +291,38 @@
   .liminal-discovery{scroll-behavior:auto}
   .liminal-discovery :is(a,button,summary){transition:none!important}
 }
+
+/* Mobile-first research navigation: native anchors, no extra runtime. */
+.liminal-index-jumps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0 var(--ld-gutter);border-bottom:1px solid var(--ld-line);background:var(--ld-bg)}
+.liminal-index-jumps>a{display:flex;flex-direction:column;justify-content:center;gap:.3rem;min-height:68px;padding:.65rem clamp(.55rem,2vw,1.5rem);border-inline-start:1px solid var(--ld-line);color:var(--ld-ink);font-size:.95rem;line-height:1.45}
+.liminal-index-jumps>a:last-child{border-inline-end:1px solid var(--ld-line)}
+.liminal-index-jumps>a small{color:var(--ld-gold);font-size:.8rem}
+.liminal-index-jumps>a:is(:hover,:focus-visible){color:var(--ld-signal);background:var(--ld-panel)}
+@media(max-width:760px){
+  .liminal-discovery-head{padding-block:2.1rem 3.6rem}
+  .liminal-discovery-head h1,.liminal-search-head h1{letter-spacing:-.015em;margin:1rem 0 .85rem}
+  .liminal-head-actions{margin-top:1.3rem}
+  .liminal-scroll-cue{bottom:1rem}
+  .liminal-index-jumps>a{font-size:.9rem;min-height:64px}
+  .liminal-catalog .liminal-index{padding-block:2rem 3rem!important}
+  .liminal-catalog .liminal-index .liminal-section-heading{margin-bottom:1.5rem!important}
+  .liminal-search-head{padding-block:1.8rem 1.7rem}
+  .liminal-search-workspace{padding-block:1.4rem 3rem;gap:2rem}
+  .liminal-search-page .search-scope{margin:1rem 0 1.25rem;gap:.5rem}
+  .liminal-search-page .search-scope label{padding:.65rem .8rem;min-height:60px}
+  .liminal-search-page .search-scope small{font-size:.85rem;line-height:1.5}
+  .liminal-discovery .research-item-main small{font-size:.82rem}
+  .liminal-discovery .domain-summary>span{font-size:.95rem}
+  .liminal-discovery .domain-summary>small{font-size:.88rem}
+}
+@media(min-width:380px) and (max-width:520px){
+  .liminal-filter-panel{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+  .liminal-filter-panel label:nth-of-type(4){grid-column:1}
+  .liminal-filter-clear{grid-column:2}
+  .liminal-search-page .search-facet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .liminal-search-page .search-facet-grid label:last-child{grid-column:1/-1}
+}
+@media(max-width:360px){
+  .liminal-discovery .research-results li>a{grid-template-columns:minmax(0,1fr) 1rem;gap:.7rem}
+  .liminal-discovery .research-results .research-item-visual{display:none}
+}
