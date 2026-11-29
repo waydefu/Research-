@@ -84,3 +84,32 @@ for(const width of [320,393,430]){
     expect(m.catalog).toBeGreaterThanOrEqual(14);
   });
 }
+
+// Real viewport geometry, not merely Playwright's CSS visibility predicate.
+for(const width of [360,393,430]){
+  test('mobile research entry is in the initial viewport / '+width,async({page})=>{
+    await page.setViewportSize({width,height:852});
+    await page.goto('/Research-/');
+    const cta=page.locator('.lf-hero .lf-button--primary');
+    await expect(cta).toBeInViewport({ratio:1});
+    const bounds=await page.locator('.lf-hero__content').boundingBox();
+    expect(bounds.y).toBeGreaterThanOrEqual(150); // preserve a visual field above copy
+    await page.goto(BASE+'search/');
+    await expect(page.locator('#search-term')).toBeInViewport({ratio:1});
+  });
+}
+test('mobile archive jumps directly to domains and topics without scripts',async({browser})=>{
+  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:393,height:852},reducedMotion:'reduce'});
+  try{
+    const page=await context.newPage();
+    await page.goto(BASE+'library/');
+    const nav=page.getByRole('navigation',{name:'典藏快速導覽'});
+    await expect(nav.getByRole('link')).toHaveCount(3);
+    await nav.getByRole('link',{name:/研究領域/}).click();
+    await expect(page).toHaveURL(/#library$/);
+    await expect(page.locator('#library h2')).toBeInViewport();
+    await nav.getByRole('link',{name:/細分主題/}).click();
+    await expect(page).toHaveURL(/#library-topics$/);
+    await expect(page.locator('#library-topics h2')).toBeInViewport();
+  }finally{await context.close()}
+});

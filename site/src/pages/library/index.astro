@@ -29,6 +29,12 @@ const counts=new Map(topics.map(topic=>[topic,docs.filter(d=>d.topic===topic).le
       <a href="#all-research" class="liminal-scroll-cue">SCROLL TO INDEX <span aria-hidden="true">↓</span></a>
     </section>
 
+    <nav class="liminal-index-jumps" aria-label="典藏快速導覽">
+      <a href="#all-research"><span>全部研究</span><small>{docs.length} 篇</small></a>
+      <a href="#library"><span>研究領域</span><small>{domains().length} 個</small></a>
+      <a href="#library-topics"><span>細分主題</span><small>{topics.length} 個</small></a>
+    </nav>
+
     <section class="recent archive-index liminal-section liminal-index" id="all-research" aria-labelledby="archive-title">
       <header class="section-heading liminal-section-heading">
         <div class="liminal-section-label"><span>01 / DISCOVER</span><span>YOUR POINT OF ENTRY</span></div>
@@ -76,7 +82,7 @@ const counts=new Map(topics.map(topic=>[topic,docs.filter(d=>d.topic===topic).le
       </ol>
     </section>
 
-    <section class="library library-topics liminal-section liminal-topics" aria-labelledby="topic-title">
+    <section class="library library-topics liminal-section liminal-topics" id="library-topics" aria-labelledby="topic-title">
       <header class="section-heading liminal-section-heading">
         <div class="liminal-section-label"><span>03 / THREADS</span><span>{topics.length} RESEARCH TOPICS</span></div>
         <div><h2 id="topic-title">循著更細的線索。</h2><p>展開主題即可看到文章，所有列表都能在不執行 JavaScript 時使用。</p></div>

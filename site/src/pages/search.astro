@@ -17,13 +17,13 @@ const docs=allDocs(),topics=topicsFor(docs),tags=tagsFor(docs);
       <div class="liminal-search-form-column">
         <p class="liminal-side-label">01 / DEFINE YOUR SEARCH</p>
         <form id="search-form" role="search" autocomplete="off">
+          <label class="liminal-search-label" for="search-term">你正在尋找什麼？</label>
+          <div class="search-controls"><input id="search-term" type="search" placeholder="WebGPU、Agent、海洋、效能…" aria-describedby="search-term-hint"/><button type="submit">搜尋 <span aria-hidden="true">↗</span></button></div>
+          <p id="search-term-hint" class="liminal-filter-note">可以只選擇下方分類，再按搜尋。</p>
           <fieldset class="search-scope"><legend>選擇資料範圍</legend>
             <label><input type="radio" name="search-scope" value="public" checked/><span><strong>公開閱讀頁面</strong><small>經整理的閱讀正文；適合從這裡開始</small></span></label>
             <label><input type="radio" name="search-scope" value="original"/><span><strong>歷史原始研究</strong><small>原始 Markdown 全文，包含未重新查證的歷史內容</small></span></label>
           </fieldset>
-          <label class="liminal-search-label" for="search-term">你正在尋找什麼？</label>
-          <div class="search-controls"><input id="search-term" type="search" placeholder="WebGPU、Agent、海洋、效能…" aria-describedby="search-term-hint"/><button type="submit">搜尋 <span aria-hidden="true">↗</span></button></div>
-          <p id="search-term-hint" class="liminal-filter-note">可以只選擇下方分類，再按搜尋。</p>
           <div class="search-facet-grid">
             <label for="domain-filter">領域<select id="domain-filter"><option value="">全部領域</option>{domains().map(d=><option value={d}>{displayDomain(d)}</option>)}</select></label>
             <label for="topic-filter">主題<select id="topic-filter"><option value="">全部主題</option>{topics.map(t=><option value={t}>{t}</option>)}</select></label>
