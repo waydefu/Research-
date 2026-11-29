@@ -5,6 +5,7 @@ import { allDocs, getDoc, backlinks, BASE, displayDomain } from '../../lib/catal
 import {visualForDoc} from '../../lib/research-visuals.mjs';
 import {getPublicArticle} from '../../lib/public-articles.mjs';
 import {reviewForSource} from '../../lib/source-review.mjs';
+import ReaderMaterials from '../../components/ReaderMaterials.astro';
 export async function getStaticPaths() {
   const [research, governance, design] = await Promise.all([
     getCollection('research'), getCollection('governance'), getCollection('design')
@@ -27,6 +28,9 @@ const researchVisual = visualForDoc(doc);
 const external = doc.externalLinks.filter(x=>x.url!==doc.creator?.url);
 const publicArticle=getPublicArticle(doc.file);
 const sourceReview=reviewForSource(doc.file);
+const tocEntries = publicArticle
+  ? publicArticle.sections.map((part,i)=>({href:'#public-section-'+(i+1),label:part.heading,depth:2}))
+  : headings.filter(h=>h.depth>1 && h.depth<5).map(h=>({href:'#'+h.slug,label:h.text,depth:h.depth}));
 ---
 <Base title={doc.publicTitle} description={doc.summary.slice(0,155)} artDirection="article">
   <div class="reading-layout">
@@ -34,16 +38,19 @@ const sourceReview=reviewForSource(doc.file);
       <a class="back-link" href={BASE + 'domains/' + encodeURIComponent(doc.group) + '/'}>← {displayDomain(doc.group)}</a>
       <nav aria-label="本篇目錄">
         <p class="eyebrow">本篇章節</p>
-        {publicArticle ? (
-          <ol class="toc">{publicArticle.sections.map((part,i)=><li><a href={'#public-section-'+(i+1)}>{part.heading}</a></li>)}</ol>
-        ) : headings.filter(h=>h.depth>1 && h.depth<5).length ? (
-          <ol class="toc">{headings.filter(h=>h.depth>1 && h.depth<5).map(h=><li class={'depth-' + h.depth}><a href={'#' + h.slug}>{h.text}</a></li>)}</ol>
+        {tocEntries.length ? (
+          <ol class="toc">{tocEntries.map(item=><li class={'depth-' + item.depth}><a href={item.href}>{item.label}</a></li>)}</ol>
         ) : <p class="muted">本篇沒有子章節。</p>}
       </nav>
       <a href={BASE + 'search/'} class="sidebar-search-link">搜尋其他研究 ↗</a>
     </aside>
     <article class="document" data-pagefind-body data-pagefind-filter={'domain:' + doc.group}>
       <header class="document-header">
+        <nav class="reader-breadcrumb" aria-label="所在位置">
+          <a href={BASE + 'library/'}>研究典藏</a><span aria-hidden="true">/</span>
+          <a href={BASE + 'domains/' + encodeURIComponent(doc.group) + '/'}>{displayDomain(doc.group)}</a>
+          <span aria-hidden="true">/</span><span aria-current="page">本篇研究</span>
+        </nav>
         <div class="document-kicker">{displayDomain(doc.group)} <span aria-hidden="true">/</span> {doc.kind}</div>
         <div class="document-taxonomy" aria-label="研究分類">
           <span data-pagefind-filter={'topic:' + doc.topic}>{doc.topic}</span>
@@ -53,11 +60,17 @@ const sourceReview=reviewForSource(doc.file);
         <p class="reading-deck">{doc.summary}</p>
         <p class="editorial-status">{doc.summaryReviewed ? '編輯導讀｜依原文整理；外部主張尚未逐項查證' : '內容概覽｜取自原文，不代表全文結論'}</p>
         <dl class="provenance">
-          {!publicArticle && <div><dt>原文標題</dt><dd>{doc.title}</dd></div>}
+          <div><dt>原文標題</dt><dd>{doc.title}</dd></div>
           <div><dt>最後提交</dt><dd>{doc.date}</dd></div>
           <div><dt>來源 SHA</dt><dd class="sha">{doc.sha}</dd></div>
         </dl>
       </header>
+      {tocEntries.length>0 && <details class="reader-mobile-toc">
+        <summary>本文目錄 <span>{tocEntries.length} 個章節</span></summary>
+        <nav aria-label="手機版本文目錄">
+          <ol class="toc">{tocEntries.map(item=><li class={'depth-' + item.depth}><a href={item.href}>{item.label}</a></li>)}</ol>
+        </nav>
+      </details>}
       {sourceReview && <section class="source-review" aria-label="原始研究的來源審核與限制">
         <h2>來源審核與適用界線</h2>
         <p><strong>逐檔處置已記錄</strong><span aria-hidden="true"> · </span><time>{sourceReview.dispositionReviewedOn}</time></p>
@@ -71,38 +84,6 @@ const sourceReview=reviewForSource(doc.file);
             <li><a href={url} rel="noopener noreferrer" target="_blank">{new URL(url).hostname} ↗</a></li>)}</ul>
         </details>}
       </section>}
-      {researchVisual.src && <figure class="article-research-art" data-pagefind-ignore>
-        <img src={researchVisual.src} alt={researchVisual.alt} width="720" height="480" loading="lazy" decoding="async"/>
-        <figcaption>本站原創技術示意圖，幫助理解研究主題；非作者原作畫面或實測結果。來源：{researchVisual.source}。</figcaption>
-      </figure>}
-      {(doc.creator || doc.demos.length || external.length) && (
-        <section class="source-studio" aria-label="原作者及研究外部來源" data-pagefind-ignore>
-          <div class="section-kicker">SOURCE / INTERACTIVE WORK</div>
-          <h2>原作者與可操作的示範</h2>
-          <p>保留原始來源與作者資訊；外部作品若允許嵌入，點擊才會載入。沒有嵌入授權或網站阻擋時，請直接到原站觀看。</p>
-          {doc.creator && (
-            <p class="source-original"><span>原作者／作品</span><a href={doc.creator.url} target="_blank" rel="noopener noreferrer">{doc.creator.label} ↗</a></p>
-          )}
-          {doc.demos.map((demo,i)=><div class="demo-record">
-            <h3>{demo.label}</h3><p>{demo.note}</p>
-            <div class="demo-controls">
-              <button class="demo-load" type="button" data-demo-url={demo.url} aria-controls={'demo-'+i} aria-expanded="false">在這裡載入示範</button>
-              <a href={demo.url} target="_blank" rel="noopener noreferrer">到原網站操作 ↗</a>
-            </div>
-            <div class="demo-viewport" id={'demo-'+i} hidden>
-              <iframe title={demo.label} loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin" allow="fullscreen" allowfullscreen></iframe>
-              <p>外部作品可能不允許 iframe 嵌入；若畫面空白或顯示拒絕連線，請使用上方原網站連結。</p>
-            </div>
-          </div>)}
-          {external.length>0 && (
-            <details class="source-index">
-              <summary>原文引用的其他外部資料（完整 {external.length} 筆，已去重）</summary>
-              <ul>{external.map(item=><li><a href={item.url} target="_blank" rel="noopener noreferrer">{item.label} ↗</a></li>)}</ul>
-            </details>
-          )}
-          {!doc.creator && <p class="source-disclaimer">這份研究尚未人工標記原作者；上述為原文提供的外部連結，不代表每一個連結都是創作者官網。</p>}
-        </section>
-      )}
       {publicArticle && <section class="public-article" aria-label="公開技術正文">
         <p class="public-article-kicker">技術解說 / TECHNICAL GUIDE</p>
         <p class="public-article-context">以下依原始資料整理可重用的技術方法，尚未逐項獨立驗證外部主張。歷史決策及原始引用保留在下方來源紀錄中。</p>
@@ -124,6 +105,7 @@ const sourceReview=reviewForSource(doc.file);
           <div class="article-content"><Content /></div>
         </>
       )}
+      <ReaderMaterials doc={doc} researchVisual={researchVisual} external={external}/>
       <section class="related">
         <h2>延伸研究與相關引用</h2>
         {related.length ? <ul class="document-list">{related.map(d=><li><a href={d.href}>{d.publicTitle}</a></li>)}</ul> : <p>目前沒有其他研究直接引用本篇。</p>}

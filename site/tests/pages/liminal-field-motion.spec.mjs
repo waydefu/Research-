@@ -1,0 +1,100 @@
+import { test, expect } from '@playwright/test';
+
+const ROOT = '/Research-/';
+
+async function countStrokes(page) {
+  return page.evaluate(() => window.__liminalTestStrokeCount || 0);
+}
+
+async function installStrokeProbe(page) {
+  await page.addInitScript(() => {
+    window.__liminalTestStrokeCount = 0;
+    const original = CanvasRenderingContext2D.prototype.stroke;
+    CanvasRenderingContext2D.prototype.stroke = function (...args) {
+      if (this.canvas?.matches('[data-liminal-canvas]')) window.__liminalTestStrokeCount++;
+      return original.apply(this, args);
+    };
+  });
+}
+
+for (const { width, height, frameCap, strokesPerFrame } of [
+  { width: 1440, height: 900, frameCap: 30, strokesPerFrame: 258 },
+  { width: 393, height: 852, frameCap: 15, strokesPerFrame: 126 },
+]) {
+  test(`Liminal Field active canvas rendering is capped at ${frameCap}fps (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await installStrokeProbe(page);
+    await page.goto(ROOT);
+    await expect(page.locator('[data-liminal-field]')).toHaveAttribute('data-field-renderer', 'canvas');
+    await expect.poll(() => countStrokes(page)).toBeGreaterThan(0);
+
+    const start = await countStrokes(page);
+    const intervalMs = 700;
+    await page.waitForTimeout(intervalMs);
+    const drawn = await countStrokes(page) - start;
+    // Budget check counts draw calls, not inferred physical GPU performance.
+    // Allow two repaint margins for resize/async test scheduling.
+    const allowed = Math.ceil(intervalMs / 1000 * frameCap + 3) * strokesPerFrame;
+    expect(drawn, `Canvas stroke budget exceeded ${frameCap}fps cap`).toBeLessThanOrEqual(allowed);
+    expect(drawn).toBeGreaterThan(0);
+  });
+}
+
+test('Liminal Field stops drawing when paused, hidden or reduced-motion is enabled', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await installStrokeProbe(page);
+  await page.goto(ROOT);
+  const stage = page.locator('[data-liminal-field]');
+  await expect(stage).toHaveAttribute('data-field-renderer', 'canvas');
+  await expect.poll(() => countStrokes(page)).toBeGreaterThan(0);
+
+  await stage.evaluate(el => el.setAttribute('data-paused', ''));
+  await page.waitForTimeout(100);
+  const pausedAt = await countStrokes(page);
+  await page.waitForTimeout(220);
+  expect(await countStrokes(page)).toBe(pausedAt);
+
+  await stage.evaluate(el => el.removeAttribute('data-paused'));
+  await expect.poll(() => countStrokes(page)).toBeGreaterThan(pausedAt);
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.waitForTimeout(100);
+  const hiddenAt = await countStrokes(page);
+  await page.waitForTimeout(220);
+  expect(await countStrokes(page)).toBe(hiddenAt);
+
+  await page.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect.poll(() => countStrokes(page)).toBeGreaterThan(hiddenAt);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForTimeout(100);
+  const reducedAt = await countStrokes(page);
+  await page.waitForTimeout(220);
+  expect(await countStrokes(page)).toBe(reducedAt);
+});
+
+test('chapter transition is decorative and never captures scroll or focus', async ({ page }) => {
+  await page.goto(ROOT);
+  await expect(page.locator('[data-field-chapter]')).toHaveCount(4);
+  for (const chapter of ['hero', 'discovery', 'featured', 'method']) {
+    const section = page.locator(`[data-field-chapter="${chapter}"]`);
+    await section.scrollIntoViewIfNeeded();
+    await expect(section).toBeVisible();
+  }
+  const state = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - innerWidth,
+    pointerEvents: getComputedStyle(document.querySelector('[data-liminal-field]')).pointerEvents,
+    snap: getComputedStyle(document.documentElement).scrollSnapType,
+  }));
+  expect(state.overflow).toBeLessThanOrEqual(1);
+  expect(state.pointerEvents).toBe('none');
+  expect(state.snap).toBe('none');
+});

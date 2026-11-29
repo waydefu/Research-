@@ -5,26 +5,39 @@ const { title = 'Design Atlas', description = '互動網站視覺設計、繁中
 const ATLAS = BASE + 'atlas/';
 ---
 <!doctype html>
-<html lang="zh-TW">
+<html lang="zh-Hant-TW">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content={description} />
   <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#070b12" />
   <title>{title}｜互動網站視覺研究</title>
 </head>
 <body class="atlas-body">
 <a class="atlas-skip" href="#atlas-main">跳至主要內容</a>
 <header class="atlas-header">
-  <a class="atlas-brand" href={ATLAS} aria-label="視覺設計圖集首頁"><span class="atlas-brand-symbol" aria-hidden="true">✧</span><span><strong>THE OBSERVATORY</strong><small>DESIGN ATLAS / VISUAL STUDIES</small></span></a>
-  <nav class="atlas-nav" aria-label="設計方案">
-    <a href={ATLAS + 'concept-a/'}>A 中央聖殿</a>
-    <a href={ATLAS + 'concept-b/'}>B 偏心觀測</a>
-    <a href={ATLAS + 'concept-c/'}>C 長廊探索</a>
-    <a href={ATLAS + 'typography/'}>字體研究</a>
-    <a href={ATLAS + 'evidence/'}>核心輪廓</a>
+  <a class="atlas-brand" href="/Research-/" aria-label="RESEARCH— THE OBSERVATORY，返回首頁"><span class="atlas-brand-symbol" aria-hidden="true">✧</span><span><strong>RESEARCH—</strong><small>THE OBSERVATORY</small></span></a>
+  <nav class="atlas-primary-nav" aria-label="主要導覽">
+    <a href="/Research-/">觀測所</a>
+    <a href={BASE + 'library/'}>研究典藏</a>
+    <a href={BASE + 'search/'}>全文搜尋</a>
+    <a href={ATLAS} aria-current={Astro.url.pathname === ATLAS ? 'page' : undefined}>設計探索</a>
+    <a href="/Research-/#method">研究方法</a>
   </nav>
-  <a class="atlas-back" href={BASE + 'library/'}>返回研究典藏 <span aria-hidden="true">↗</span></a>
+  <a class="atlas-mobile-explore" href={BASE + 'library/'}>探索</a>
+  <details class="atlas-study-menu">
+    <summary>設計索引</summary>
+    <nav class="atlas-nav" aria-label="設計方案">
+      <a href={ATLAS}>設計探索首頁</a>
+      <a href={ATLAS + 'concept-a/'}>A 中央聖殿</a>
+      <a href={ATLAS + 'concept-b/'}>B 偏心觀測</a>
+      <a href={ATLAS + 'concept-c/'}>C 長廊探索</a>
+      <a href={ATLAS + 'typography/'}>字體研究</a>
+      <a href={ATLAS + 'evidence/'}>核心輪廓</a>
+      <a href={BASE + 'search/'}>全文搜尋</a>
+    </nav>
+  </details>
 </header>
 <main id="atlas-main"><slot /></main>
 <footer class="atlas-footer"><span>DESIGN ATLAS / EDITORIAL WEB STUDIES</span><span>歷史構圖研究 · SVG／非現行主視覺／非 3D</span><a href={ATLAS}>返回設計圖集 ↑</a></footer>

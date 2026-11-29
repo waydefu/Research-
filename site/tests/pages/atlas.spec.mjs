@@ -6,15 +6,31 @@ const ATLAS = BASE + 'atlas/';
 const cases = ['concept-a','concept-b','concept-c'];
 const viewports = [320,360,393,430,768,1440];
 
-test('atlas entry presents public visual design studies with general technical wording', async ({ page }) => {
+test('atlas entry clearly marks historic design studies, real routes and WebGL2 preview status', async ({ page }) => {
   await page.goto(ATLAS);
-  await expect(page.getByRole('heading', { name: /讓研究有一座/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /每一種未來/ })).toBeVisible();
   await expect(page.locator('.atlas-overline').first()).toContainText('DESIGN CASE STUDIES');
+  await expect(page.locator('.atlas-note')).toContainText('純 WebGL2');
+  await expect(page.locator('.atlas-note')).toContainText('歷史概念研究');
   await expect(page.locator('body')).not.toContainText('PHASE ONE');
   for (const slug of cases) {
     expect(await page.locator('.atlas-option-image[href="' + ATLAS + slug + '/"]').count()).toBe(1);
   }
-  await expect(page.getByRole('link', {name:/返回研究典藏/})).toHaveAttribute('href',BASE+'library/');
+  await expect(page.getByRole('navigation',{name:'主要導覽'}).getByRole('link',{name:'研究典藏'})).toHaveAttribute('href',BASE+'library/');
+  await page.locator('.atlas-study-menu summary').click();
+  await expect(page.locator('.atlas-study-menu .atlas-nav a[href="'+ATLAS+'concept-a/"]')).toBeVisible();
+});
+
+test('Atlas design index and archived cases work without JavaScript',async({browser})=>{
+  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:393,height:852}});
+  const page=await context.newPage();
+  await page.goto(ATLAS);
+  await expect(page.locator('.atlas-option-image')).toHaveCount(3);
+  await page.locator('.atlas-study-menu summary').click();
+  await expect(page.locator('.atlas-nav a[href="'+ATLAS+'concept-b/"]')).toBeVisible();
+  await page.locator('.atlas-nav a[href="'+ATLAS+'concept-b/"]').click();
+  await expect(page).toHaveURL(ATLAS+'concept-b/');
+  await context.close();
 });
 
 for (const slug of cases) {

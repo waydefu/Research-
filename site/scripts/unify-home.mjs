@@ -52,14 +52,51 @@ export function installGeneratedOutputs(stage,output,entries,move=renameSync){
 }
 
 export function canonicalHome(html){
-  if(!html.includes('技術研究與實作知識庫')||!html.includes('class="world-backdrop"'))
-    throw Error('The reviewed Sanctum home scene is missing');
-  if(!html.includes('<link rel="canonical" href="https://waydefu.github.io/Research-/"'))
-    throw Error('Canonical homepage changed unexpectedly');
-  const home=html.replaceAll('./assets/','/Research-/v3/atlas/sanctum/assets/');
-  if(home.includes('data:image/webp;base64,'))throw Error('Unexpected embedded WebP');
-  return home;
+  // Astro now creates the canonical homepage, including its own versioned
+  // style and script bundles. Keep the built HTML byte-for-byte: rewriting
+  // relative asset paths here would silently fork the reviewed application.
+  if(!/<html\b[^>]*\blang=["']zh-Hant-TW["']/i.test(html))
+    throw Error('Canonical homepage language contract missing');
+  if(!/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']https:\/\/waydefu\.github\.io\/Research-\/["']/i.test(html))
+    throw Error('Canonical homepage URL missing');
+  if(!/<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=["']index,follow["']/i.test(html))
+    throw Error('Canonical homepage indexing policy missing');
+  if(!/<link\b(?=[^>]*\brel=["']stylesheet["'])(?=[^>]*\bhref=["']\/Research-\/v3\/_astro\/[^"']+\.css["'])[^>]*>/i.test(html))
+    throw Error('Canonical homepage lost the Astro asset pipeline');
+  if(/data:image\/webp;base64,/i.test(html))
+    throw Error('Unexpected embedded WebP in canonical homepage');
+  if(/<meta\b[^>]*\bhttp-equiv=["']refresh["']/i.test(html))
+    throw Error('Canonical homepage must not redirect');
+  if(!/<main\b[^>]*\bid=["']main["']/i.test(html) || !/<main\b[^>]*\bdata-site-home\b/i.test(html))
+    throw Error('Canonical homepage semantic main missing');
+  if((html.match(/<h1\b/gi)||[]).length!==1)
+    throw Error('Canonical homepage must have exactly one main heading');
+  for(const section of ['home','explore','featured','method']){
+    if(!new RegExp(`<section\\b[^>]*\\bid=["']${section}["']`,'i').test(html))
+      throw Error('Canonical homepage missing section '+section);
+  }
+  for(const route of ['library/','search/','research/']){
+    if(!html.includes('href="/Research-/v3/'+route))
+      throw Error('Canonical homepage missing working route '+route);
+  }
+  if(/href\s*=\s*["'][^"']*github\.com\/waydefu\/Research-\//i.test(html))
+    throw Error('Canonical homepage must use local research routes');
+  return html;
 }
+
+// The historical V3 landing URL still points to the single canonical root.
+// All source-backed article, archive, and search routes remain at /v3/.
+export const v3HomeRedirect=`<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta http-equiv="refresh" content="0;url=/Research-/">
+<link rel="canonical" href="https://waydefu.github.io/Research-/">
+<title>研究觀測所｜前往首頁</title></head><body><main>
+<h1>研究觀測所已整合為單一首頁</h1>
+<p><a href="/Research-/">前往正式首頁</a></p>
+<p><a href="/Research-/v3/library/">瀏覽完整研究典藏</a></p>
+</main></body></html>`;
 
 export const legacyRedirect=`<!doctype html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
@@ -76,7 +113,7 @@ export const legacyRedirect=`<!doctype html>
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const source=resolve(process.cwd(),'dist');
   const output=resolve(process.cwd(),'pages-dist');
-  const home=canonicalHome(await readFile(join(source,'atlas/sanctum/index.html'),'utf8'));
+  const home=canonicalHome(await readFile(join(source,'index.html'),'utf8'));
 
   const cache=resolve('.cache');
   await mkdir(cache,{recursive:true});
@@ -86,6 +123,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
     await mkdir(prepared);
     await cp(source,join(prepared,'v3'),{recursive:true});
     await writeFile(join(prepared,'index.html'),home,'utf8');
+    await writeFile(join(prepared,'v3/index.html'),v3HomeRedirect,'utf8');
     await writeFile(join(prepared,'.nojekyll'),'','utf8');
 
     // Only a permanent navigation fallback remains at the old external address.

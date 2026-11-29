@@ -1,6 +1,6 @@
 # Repo Map｜Research- Agent 低成本導航圖
 
-> 工作指引（2026-11-03）。本文只描述已核對的 repo 檔案／可驗證的資料流，不代表自動偵測到所有 runtime import 或呼叫關係。**不要把固定 SHA、舊 PR、舊 G0 報告當作目前主分支**；最新狀態一律先從 GitHub 查證。
+> 工作指引（2026-11-29 更新 UI/UX 工作區契約）。本文只描述已核對的 repo 檔案／可驗證的資料流，不代表自動偵測到所有 runtime import 或呼叫關係。**不要把固定 SHA、舊 PR、舊 G0 報告當作目前主分支**；最新部署狀態一律先從 GitHub 查證。重構尚未合併／部署前，所述新 UI 指向本工作區的候選實作。
 
 ## P0.5 收尾與 P1 准入
 
@@ -26,7 +26,7 @@
 - `site/src/experience/observatory/singularity-shader.js` 是**純資料**的 GLSL 著色器與主題／畫質分級；單元測試 `site/tests/observatory-shader.test.mjs` 不需要 GPU 就能檢查它。
 - `site/src/experience/observatory/singularity.js` 是 WebGL2 渲染器（編譯、uniform、依畫質縮放繪製尺寸）；`site/src/experience/observatory/scene.js` 管理捲動相位、主題、暫停、可見性、context 遺失與自動降級；`site/src/pages/observatory/index.astro` 是唯一預覽頁。
 - 沒有 3D 模型、貼圖或第三方執行期。`site/scripts/postbuild-verify.mjs` 要求建置產物含著色器模組且不得有 `.glb`／`.gltf`。舊的 GLB 管線已移除（歷史文件見 `site/archive/`）。
-- 真機和 Owner 美術 Gate 未通過前，不直接替換 `/Research-/` 正式首頁。
+- `/Research-/v3/observatory/` 仍是 `noindex` 的歷史實驗頁，未有真機 GPU/耗電數據或 Owner 美術驗收。2026-11-29 Owner 已另行授權全面重構：新的 `/Research-/` 首頁由 Astro `site/src/pages/index.astro` 生成，以 `site/src/components/FieldStage.astro` 提供光場與無 JS 退化。**工作區重構不等於已部署或實機驗收**。
 
 - **HALOFLUX 原作與實際研究資料整合**：原作位於 `site/public/haloflux/`，不可直接修改；`site/scripts/build-haloflux-integration.mjs` 在 Astro 建置後從原作生成 `dist/haloflux-research/` 的研究版，資料來自 `site/src/lib/catalog.mjs`，介面增量位於 `site/public/haloflux-integration/bridge.js` 與 `bridge.css`，採 `site/tests/pages/haloflux-research-integration.spec.mjs` 驗證桌面／手機、來源連結、reduced-motion 與無 JS。這是獨立預覽，不是根首頁或全站八項美術完成。
 
@@ -44,7 +44,7 @@
 | 歷史原始研究的證據分級、採用限制與讀者提示 | `site/src/lib/source-review.mjs` | `site/P1-ISSUE59-REVIEW.json`、`site/P1-ISSUE59-REVIEW.md` | `site/tests/issue59-source-review.test.mjs`、`site/tests/pages/research-discovery.spec.mjs`；核對來源 Blob SHA 且不可把局部查證當全文通過 |
 | 典藏、篩選、全文 | `site/src/pages/library/index.astro` | `site/src/pages/domains/[domain].astro`、`site/src/pages/[collection]/[...slug].astro`、`site/src/pages/search.astro` | `site/tests/pages/research-discovery.spec.mjs` |
 | 網站搜尋狀態、索引載入、分頁與錯誤復原 | `site/src/pages/search.astro` | `site/src/experience/search/controller.js`（公開與歷史索引分開按需載入；舊非同步查詢不覆蓋目前結果） | `site/tests/search-controller.test.mjs`、`site/tests/browser/search-reliability.spec.mjs`；索引或分頁錯誤不隱藏所有研究入口 |
-| Sanctum 首頁、單一 Astro 組裝 | `site/scripts/unify-home.mjs` | `site/public/atlas/sanctum/index.html`、`site/scripts/verify-pages-bundle.mjs` | `site/tests/pages/unified-home.spec.mjs`；舊 V2 只保留導向研究館的轉址 |
+| Astro 原生首頁、Liminal Field、單一 Pages 組裝 | `site/scripts/unify-home.mjs` | `site/src/pages/index.astro`、`site/src/layouts/Base.astro`、`site/src/components/FieldStage.astro`、`site/scripts/verify-pages-bundle.mjs` | `site/tests/artifact-integrity.test.mjs`、`site/tests/pages/unified-home.spec.mjs`、`site/tests/pages/g0-lab-acceptance.spec.mjs`；歷史 `/v2/` 轉典藏、`/v3/` 轉 root 且 noindex；歷史 Sanctum 預覽仍在 `/v3/atlas/sanctum/` |
 | Astro 建置、Pagefind、CI | `site/package.json` | `site/scripts/preflight.mjs`、`site/scripts/postbuild-verify.mjs` | `.github/workflows/v3-p0-build.yml` 和 `.github/workflows/publish-showcase.yml` 的 paths 過濾不能等同每 PR 必觸發 |
 | 離線研究索引／舊資料 | `scripts/research_search.py` | `docs/governance/REPO-TOOLING.md`、`site/src/pages/graph.json.ts` | `tests/test_research_search.py`，索引必須和 HEAD／內容 SHA 一致 |
 
@@ -61,13 +61,15 @@ site/src/lib/catalog.mjs [Git source SHA, original H1, stable URL]
        |       +-- site/src/lib/metadata-schema.mjs [v1 validation]
        |
        v
-Astro Content + pages/ [library / domains / research / search / graph.json]
+Astro Content + pages/ [index / library / domains / research / search / graph.json]
        |
        v
 site/scripts/preflight.mjs -> Astro build -> Pagefind -> postbuild/provenance
        |
        v
-site/scripts/unify-home.mjs [Sanctum root + V3 reader + V2 redirect]
+site/scripts/unify-home.mjs [exact Astro dist/index -> root;
+                             V3 source archive byte-identical except /v3/index noindex redirect;
+                             V2 noindex redirect -> /v3/library/]
        |
        v
 publish-showcase.yml [PR 只驗證；main 部署僅採 site/pages-dist]
@@ -95,6 +97,11 @@ publish-showcase.yml [PR 只驗證；main 部署僅採 site/pages-dist]
 - P0.5 導讀／圖片／導航的歷史執行序列在 `site/P0.5-EDITORIAL-ASSETS-REPO-NAVIGATION-ROADMAP.md`；PR #41 已合併，但歷史規劃不能代替最新 Gate，應先讀 `site/P0.5-EXIT-P1-ENTRY.md`。
 - PR #42／#43 的導讀與原創示意圖已整合，仍不可將舊 PR 的 CI 套用到新 HEAD；若在舊分支檢查，需重新核對實際存在的模組及來源。
 - `site/REPO-MAP.md` 的導航契約以 `site/src/lib/repo-navigation.mjs` 為原始清單。新增、移除、重命名受管理的模組時，同步更新這兩處；`site/tests/repo-navigation.test.mjs` 同時拒絕不存在的路徑及未登記的新 JS 模組。
+
+## 2026-11-29 重構修訂
+
+- 原「Sanctum 靜態首頁」的組裝方法已由 Astro 原生首頁取代；`site/public/atlas/sanctum/` 留作歷史預覽，**不再是 root 的建置真值**。歷史視覺審查仍保留原驗收情境，不能直接推定新設計已取得 Owner 簽核。
+- 站內 `/v3/library/`、`/v3/search/`、12 領域與 125 份來源文件維持既有路徑與原文 SHA；Pagefind、獨立原文索引、來源圖、THREAT-MODEL 排除與無障礙要求未縮減。`site/scripts/verify-pages-bundle.mjs` 檢查公開組裝內容；正式部署仍待合併／驗證授權。
 
 ## 邊界
 

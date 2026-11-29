@@ -1,92 +1,88 @@
-import {test,expect} from '@playwright/test';
-import {writeFileSync} from 'node:fs';
+import { test, expect } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
 
-// Browser-emulated evidence ONLY. These files are candidate frames for human
-// review, not approved pixel baselines, phone thermals or field CWV data.
-const viewports=[
-  {width:320,height:852},{width:393,height:852},
-  {width:768,height:900},{width:1440,height:900}
+// Browser-emulated evidence ONLY: not pixel goldens, phone thermals or field CWV.
+const viewports = [
+  { width: 320, height: 852 }, { width: 393, height: 852 },
+  { width: 768, height: 900 }, { width: 1440, height: 900 },
 ];
 
-for(const {width,height} of viewports){
-  test('G0-03 evidence: rooted Sanctum scene, story chapters and image safety '+width,async({page},testInfo)=>{
-    await page.setViewportSize({width,height});
+for (const { width, height } of viewports) {
+  test(`G0-03 evidence: canonical field, native story chapters and links ${width}`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height });
     await page.goto('/Research-/');
-    await expect(page.locator('.world-backdrop')).toBeAttached();
-    await expect(page.getByRole('heading',{level:1,name:/技術研究與實作知識庫/})).toBeVisible();
-    await expect(page.locator('.hero-discovery input[name="q"]')).toBeVisible();
+    await expect(page.locator('[data-liminal-field][data-field-mode="home"]')).toBeAttached();
+    await expect(page.locator('#home h1')).toBeVisible();
+    await expect(page.locator('#explore')).toBeVisible();
 
-    const chapters=['#vault','#featured','.at-glance'];
-    const metrics=await page.evaluate(()=>{
-      const rect=selector=>{
-        const element=document.querySelector(selector);
-        const box=element?.getBoundingClientRect();
-        return box?{top:Math.round(box.top),bottom:Math.round(box.bottom),
-          width:Math.round(box.width),height:Math.round(box.height)}:null;
+    const chapters = ['#explore', '#featured', '#method'];
+    const metrics = await page.evaluate(() => {
+      const rect = selector => {
+        const box = document.querySelector(selector)?.getBoundingClientRect();
+        return box ? {
+          top: Math.round(box.top), bottom: Math.round(box.bottom),
+          width: Math.round(box.width), height: Math.round(box.height),
+        } : null;
       };
-      const scene=getComputedStyle(document.querySelector('.world-backdrop'));
-      const art=getComputedStyle(document.querySelector('.world-backdrop'),'::before');
+      const stage = document.querySelector('[data-liminal-field]');
       return {
-        horizontalOverflow:document.documentElement.scrollWidth-innerWidth,
-        scenePosition:scene.position,
-        worldImage:art.backgroundImage,
-        headline:rect('.hero h1'),
-        headlineCopy:rect('.hero-left'),
-        search:rect('.hero-discovery'),
-        glass:rect('.narrative-glass'),
-        chapters:Object.fromEntries(['#vault','#featured','.at-glance'].map(k=>[k,rect(k)])),
-        researchLinks:[...document.querySelectorAll('.vault-index a')].map(a=>a.getAttribute('href')),
-        featuredLinks:[...document.querySelectorAll('.feature-card')].map(a=>a.getAttribute('href'))
+        horizontalOverflow: document.documentElement.scrollWidth - innerWidth,
+        scenePosition: getComputedStyle(stage).position,
+        scenePointerEvents: getComputedStyle(stage).pointerEvents,
+        staticArtwork: Boolean(stage.querySelector('svg path')),
+        headline: rect('#home h1'),
+        chapters: Object.fromEntries(['#explore', '#featured', '#method'].map(k => [k, rect(k)])),
+        chapterPhases: [...document.querySelectorAll('[data-field-chapter]')].map(el => el.dataset.fieldChapter),
+        archiveLinks: [...document.querySelectorAll('#explore a[href*="/library/"]')].map(a => a.href),
+        sourceLinks: [...document.querySelectorAll('#featured a[href*="/research/"]')].map(a => a.href),
       };
     });
     expect(metrics.horizontalOverflow).toBeLessThanOrEqual(1);
     expect(metrics.scenePosition).toBe('fixed');
-    expect(metrics.worldImage).toContain(width<=800?'world-mobile.webp':'world-desktop.webp');
-    expect(metrics.researchLinks).toHaveLength(4);
-    expect(metrics.featuredLinks).toHaveLength(3);
-    expect(metrics.search?.width).toBeGreaterThan(120);
-    if(width<=520){
-      expect(metrics.headlineCopy.top,'mobile central scene obstructed').toBeGreaterThanOrEqual(height*.64);
-    }
+    expect(metrics.scenePointerEvents).toBe('none');
+    expect(metrics.staticArtwork).toBe(true);
+    expect(metrics.chapterPhases).toEqual(['hero', 'discovery', 'featured', 'method']);
+    expect(metrics.archiveLinks.length).toBeGreaterThan(0);
+    expect(metrics.sourceLinks.length).toBeGreaterThan(0);
 
-    const screenshots=[];
-    await page.screenshot({path:testInfo.outputPath('first-scene-'+width+'.png')});
-    screenshots.push('first-scene-'+width+'.png');
+    const screenshots = [];
+    await page.screenshot({ path: testInfo.outputPath(`first-scene-${width}.png`) });
+    screenshots.push(`first-scene-${width}.png`);
 
-    for(const [i,chapter] of chapters.entries()){
+    for (const [index, chapter] of chapters.entries()) {
       await page.locator(chapter).scrollIntoViewIfNeeded();
       await expect(page.locator(chapter)).toBeVisible();
-      const filename='chapter-'+(i+1)+'-'+width+'.png';
-      await page.screenshot({path:testInfo.outputPath(filename)});
+      const filename = `chapter-${index + 1}-${width}.png`;
+      await page.screenshot({ path: testInfo.outputPath(filename) });
       screenshots.push(filename);
     }
-    writeFileSync(testInfo.outputPath('g0-03-evidence-'+width+'.json'),
-      JSON.stringify({
-        schemaVersion:1,
-        kind:'chromium-browser-emulation',
-        approvedGolden:false,
-        ownerSignoff:false,
-        physicalAndroid:false,
-        physicalIOS:false,
-        fieldCWV:null,
-        gpuFrameMs:null,
-        measuredThermals:null,
-        ciCheckoutSha:process.env.GITHUB_SHA||'LOCAL_UNBOUND',
-        url:'/Research-/',
-        viewport:{width,height},
-        screenshots,
-        metrics
-      },null,2)+'\n');
+    writeFileSync(testInfo.outputPath(`g0-03-evidence-${width}.json`), JSON.stringify({
+      schemaVersion: 2,
+      kind: 'chromium-browser-emulation',
+      approvedGolden: false,
+      ownerSignoff: false,
+      physicalAndroid: false,
+      physicalIOS: false,
+      fieldCWV: null,
+      gpuFrameMs: null,
+      measuredThermals: null,
+      ciCheckoutSha: process.env.GITHUB_SHA || 'LOCAL_UNBOUND',
+      url: '/Research-/',
+      viewport: { width, height },
+      screenshots, metrics,
+    }, null, 2) + '\n');
   });
 }
 
-test('G0-03 story can reach source-backed article without image or JS trapping navigation',async({page})=>{
-  await page.setViewportSize({width:393,height:852});
+test('G0-03 source-backed article navigation works without relying on canvas', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
   await page.goto('/Research-/');
-  await page.locator('.hero-actions .gold-action').click();
+  const archive = page.locator('#explore a[href="/Research-/v3/library/"]').first();
+  await expect(archive).toBeVisible();
+  await archive.click();
   await expect(page).toHaveURL(/\/Research-\/v3\/library\//);
-  await expect(page.getByRole('heading',{level:1})).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.goto('/Research-/v3/research/2026-11-universal-web-engine/29-rendering-ceiling-benchmark-and-adoption-gates/');
-  await expect(page.locator('.article-content')).not.toBeEmpty();
+  await expect(page.locator('article[data-pagefind-body]')).not.toBeEmpty();
   await expect(page.locator('.source-review')).toContainText('尚未實測');
 });

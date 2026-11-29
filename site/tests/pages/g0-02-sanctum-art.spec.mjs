@@ -1,91 +1,82 @@
-import {test,expect} from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
-const HOME='/Research-/';
-const ATLAS='/Research-/v3/atlas/sanctum/';
-const STYLE='/Research-/v3/atlas/sanctum/g0-02.css';
+const HOME = '/Research-/';
+const LEGACY_PREVIEW = '/Research-/v3/atlas/sanctum/';
+const LEGACY_STYLE = '/Research-/v3/atlas/sanctum/g0-02.css';
 
-/* G0-02: real Chromium render checks; screenshots are candidates for Owner
-   evaluation, not approved golden images or physical-device measurements. */
-for(const [width,height] of [[320,852],[393,852],[768,900],[1440,900]]){
-  test('G0-02 scene lighting, Chinese display hierarchy and image-first layout at '+width+'px',async({page},testInfo)=>{
-    await page.setViewportSize({width,height});
+// Chromium-emulated candidate frames; these are not approved goldens.
+for (const [width, height] of [[320, 852], [393, 852], [768, 900], [1440, 900]]) {
+  test(`G0-02 canonical FieldStage scene stays legible at ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height });
     await page.goto(HOME);
-    await expect(page.locator('link[rel="stylesheet"][href="'+STYLE+'"]')).toHaveCount(1);
-    await expect(page.getByRole('heading',{level:1,name:/技術研究與實作知識庫/})).toBeVisible();
-    const metrics=await page.evaluate(()=>{
-      const computed=(selector,pseudo)=>getComputedStyle(document.querySelector(selector),pseudo);
-      const title=computed('.hero h1 .zh');
-      const artwork=computed('.world-backdrop','::before');
-      const lighting=computed('.world-backdrop','::after');
-      const story=computed('.narrative-glass');
-      const dock=computed('.hero-dock');
-      const copy=document.querySelector('.hero-left').getBoundingClientRect();
-      const search=computed('.hero-discovery-row input');
+    await expect(page.locator('#home h1')).toBeVisible();
+    const stage = page.locator('[data-liminal-field][data-field-mode="home"]');
+    await expect(stage).toHaveCount(1);
+    await expect(stage.locator('svg.liminal-field__fallback')).toHaveCount(1);
+    await expect(stage.locator('canvas[data-liminal-canvas]')).toHaveCount(1);
+
+    const metrics = await page.evaluate(() => {
+      const field = document.querySelector('[data-liminal-field]');
+      const canvas = field.querySelector('canvas');
+      const title = document.querySelector('#home h1');
+      const stageStyle = getComputedStyle(field);
+      const svgStyle = getComputedStyle(field.querySelector('svg'));
+      const titleStyle = getComputedStyle(title);
       return {
-        gold:computed(':root').getPropertyValue('--g002-gold').trim(),
-        ice:computed(':root').getPropertyValue('--g002-ice').trim(),
-        titleFont:title.fontFamily,
-        titleWeight:title.fontWeight,
-        scene:artwork.backgroundImage,
-        light:lighting.backgroundImage,
-        glass:story.backgroundImage,
-        blur:story.backdropFilter,
-        dockBorder:dock.borderTopWidth,
-        dockDisplay:dock.display,
-        copyTop:copy.top,
-        inputSize:search.fontSize,
-        overflow:document.documentElement.scrollWidth-innerWidth
+        position: stageStyle.position,
+        pointerEvents: stageStyle.pointerEvents,
+        stageWidth: field.getBoundingClientRect().width,
+        svgOpacity: parseFloat(svgStyle.opacity),
+        fontSize: parseFloat(titleStyle.fontSize),
+        canvasPixels: canvas.width * canvas.height,
+        canvasPixelsMax: innerWidth <= 720 ? 430000 : 1100000,
+        renderer: field.dataset.fieldRenderer || 'svg',
+        horizontalOverflow: document.documentElement.scrollWidth - innerWidth,
       };
     });
-    expect(metrics.gold).toBe('#d9b579');
-    expect(metrics.ice).toBe('#91b9d0');
-    expect(metrics.titleFont).toContain('Noto Serif TC');
-    expect(metrics.titleWeight).toBe('600');
-    expect(metrics.scene).toContain(width<=800?'world-mobile.webp':'world-desktop.webp');
-    expect(metrics.light).toContain('radial-gradient');
-    expect(metrics.glass).toContain('linear-gradient');
-    expect(metrics.overflow).toBeLessThanOrEqual(1);
-    if(width<=520){
-      expect(metrics.copyTop,'central mobile observatory must remain text-free').toBeGreaterThanOrEqual(height*.64);
-      expect(metrics.blur).toBe('none');
-      expect(metrics.dockDisplay).toBe('none');
-      expect(parseFloat(metrics.inputSize),'iOS search must not trigger focus zoom').toBeGreaterThanOrEqual(16);
-    }else if(width>=1101){
-      expect(metrics.dockBorder).toBe('0px');
-      expect(metrics.dockDisplay).not.toBe('none');
-    }
-    await page.screenshot({path:testInfo.outputPath('g0-02-'+width+'-sanctum.png'),fullPage:true});
+    expect(metrics.position).toBe('fixed');
+    expect(metrics.pointerEvents).toBe('none');
+    expect(metrics.stageWidth).toBeGreaterThan(width - 2);
+    expect(metrics.svgOpacity).toBeGreaterThan(0);
+    expect(metrics.fontSize).toBeGreaterThanOrEqual(28);
+    expect(metrics.canvasPixels).toBeLessThanOrEqual(metrics.canvasPixelsMax + 3000);
+    expect(metrics.horizontalOverflow).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: testInfo.outputPath(`g0-02-${width}-liminal-home.png`), fullPage: true });
   });
 }
 
-test('G0-02 modular art direction is shared by the root homepage and the Atlas preview',async({page})=>{
-  for(const route of [HOME,ATLAS]){
-    await page.goto(route);
-    await expect(page.locator('link[rel="stylesheet"][href="'+STYLE+'"]')).toHaveCount(1);
-    const applied=await page.locator('.hero h1 .zh').evaluate(el=>({
-      weight:getComputedStyle(el).fontWeight,
-      title:getComputedStyle(el).fontFamily,
-      accent:getComputedStyle(document.documentElement).getPropertyValue('--g002-gold').trim()
-    }));
-    expect(applied.weight).toBe('600');
-    expect(applied.title).toContain('Noto Serif TC');
-    expect(applied.accent).toBe('#d9b579');
-  }
+test('G0-02 original Sanctum remains a distinct historical preview', async ({ page }) => {
+  await page.goto(LEGACY_PREVIEW);
+  await expect(page.locator(`link[rel="stylesheet"][href="${LEGACY_STYLE}"]`)).toHaveCount(1);
+  await expect(page.locator('.world-backdrop')).toBeAttached();
+  await expect(page.locator('.hero h1 .zh')).toBeVisible();
+  await expect(page.locator('[data-liminal-field]')).toHaveCount(0);
+  const art = await page.locator('.world-backdrop').evaluate(element =>
+    getComputedStyle(element, '::before').backgroundImage);
+  expect(art).toContain('world-desktop.webp');
 });
 
-test('G0-02 keeps no-JS research links and the reduced-motion fallback',async({browser})=>{
-  const context=await browser.newContext({javaScriptEnabled:false,reducedMotion:'reduce',viewport:{width:393,height:852}});
-  const page=await context.newPage();
-  await page.goto(HOME);
-  await expect(page.locator('.hero-actions .gold-action')).toBeVisible();
-  await expect(page.locator('.vault-index a')).toHaveCount(4);
-  const style=await page.evaluate(()=>{
-    const img=getComputedStyle(document.querySelector('.vault-picture img'));
-    const html=getComputedStyle(document.documentElement);
-    return {transition:img.transitionDuration,transform:img.transform,scroll:html.scrollBehavior};
+test('G0-02 reduced-motion and no-JS retain SVG art and research navigation', async ({ browser }) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    reducedMotion: 'reduce',
+    viewport: { width: 393, height: 852 },
   });
-  expect(style.transition.split(',').every(s=>parseFloat(s)<=0)).toBe(true);
-  expect(style.transform).toBe('none');
-  expect(style.scroll).toBe('auto');
-  await context.close();
+  try {
+    const page = await context.newPage();
+    await page.goto(HOME);
+    const stage = page.locator('[data-liminal-field]');
+    await expect(stage.locator('svg')).toHaveCount(1);
+    await expect(page.locator('#home h1')).toBeVisible();
+    await expect(page.locator('#explore a[href="/Research-/v3/library/"]')).not.toHaveCount(0);
+    await expect(page.locator('#featured a[href^="/Research-/v3/research/"]')).not.toHaveCount(0);
+    const style = await stage.evaluate(el => ({
+      opacity: parseFloat(getComputedStyle(el.querySelector('svg')).opacity),
+      pointerEvents: getComputedStyle(el).pointerEvents,
+      canvasPixels: el.querySelector('canvas').width * el.querySelector('canvas').height,
+    }));
+    expect(style.opacity).toBeGreaterThan(0);
+    expect(style.pointerEvents).toBe('none');
+    expect(style.canvasPixels).toBeLessThanOrEqual(1);
+  } finally { await context.close(); }
 });

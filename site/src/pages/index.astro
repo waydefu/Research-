@@ -1,10 +1,212 @@
-<!doctype html>
-<html lang="zh-Hant-TW">
-<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta name="robots" content="noindex,follow"/>
-<meta http-equiv="refresh" content="0;url=/Research-/"/>
-<link rel="canonical" href="https://waydefu.github.io/Research-/"/>
-<title>研究觀測所｜前往首頁</title></head>
-<body><main><h1>研究觀測所已整合為單一首頁</h1>
-<p><a href="/Research-/">進入天文觀測神殿與研究館</a></p>
-<p>研究文件、搜尋與領域索引仍保留原有連結。</p></main></body></html>
+---
+import Base from '../layouts/Base.astro';
+import FieldStage from '../components/FieldStage.astro';
+import { allDocs, BASE, displayDomain, domainDocs } from '../lib/catalog.mjs';
+import '../styles/liminal-home.css';
+
+const docs = allDocs();
+const domainHighlights = [
+  '2026-11-universal-web-engine',
+  '2026-11-agent-repository-operations',
+  '2026-11-agent-engineering',
+  '2026-11-information-security',
+  '2026-11-local-ai-inference',
+  '2026-11-startup-animation'
+].map(id => ({ id, label: displayDomain(id), count: domainDocs(id).length }));
+
+const spotlightSources = [
+  {
+    path: 'research/2026-11-universal-web-engine/06-graphics-and-compatibility.md',
+    eyebrow: '01 / THE MEDIUM',
+    question: '當瀏覽器成為畫布，極限在哪裡？'
+  },
+  {
+    path: 'research/2026-11-agent-repository-operations/13-context-compiler-and-governance-drift.md',
+    eyebrow: '02 / THE SYSTEM',
+    question: '讓代理協作，也讓規則有跡可循。'
+  },
+  {
+    path: 'research/2026-11-edge-infrastructure/01-android-phone-termux-proot-home-server.md',
+    eyebrow: '03 / THE PRACTICE',
+    question: '一支舊手機，可以承擔多少服務？'
+  }
+];
+const spotlights = spotlightSources.map(entry => {
+  const doc = docs.find(item => item.file === entry.path);
+  if (!doc) throw new Error(`首頁精選研究來源不存在：${entry.path}`);
+  return { ...entry, doc };
+});
+
+const chapters = [
+  { href: '#home', index: '01', label: '觀測的起點' },
+  { href: '#explore', index: '02', label: '研究的入口' },
+  { href: '#featured', index: '03', label: '從資料到問題' },
+  { href: '#method', index: '04', label: '方法與來源' }
+];
+---
+
+<Base
+  title="探索未知，留下證據"
+  description="RESEARCH— THE OBSERVATORY｜以來源可追溯的技術研究與實作記錄，探索 AI、Web、工程與互動設計。"
+  artDirection="home"
+>
+  <FieldStage mode="home" />
+  <div class="lf-home">
+    <section class="lf-chapter lf-hero" id="home" data-field-chapter="hero" aria-labelledby="home-title">
+      <div class="lf-hero__content">
+        <div class="lf-hero__overline">
+          <span class="lf-signal" aria-hidden="true"></span>
+          <span>RESEARCH— / FIELD NOTES 001</span>
+        </div>
+        <h1 id="home-title"><span>探索未知，</span><span>留下證據。</span></h1>
+        <p class="lf-hero__lead">技術研究與實作知識庫</p>
+        <p class="lf-hero__description">匯整工程、科學與前沿技術的研究成果，從好奇出發，沿著來源、方法與限制，一步步走向可檢驗的理解。</p>
+        <div class="lf-actions">
+          <a class="lf-button lf-button--primary" href={BASE + 'library/'}>
+            <span>進入研究典藏</span><span class="lf-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="lf-button lf-button--quiet" href={BASE + 'search/'}>
+            搜尋研究 <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <p class="lf-hero__field-label" aria-hidden="true">
+        <span>FIELD / ∞</span><span>OBSERVATION IN PROGRESS</span>
+      </p>
+
+      <nav class="lf-chapter-nav" aria-label="首頁篇章">
+        {chapters.map(({ href, index, label }, i) => (
+          <a class:list={['lf-chapter-nav__item', i === 0 && 'lf-chapter-nav__item--first']} href={href}>
+            <span class="lf-chapter-nav__index">{index}</span>
+            <span class="lf-chapter-nav__label">{label}</span>
+          </a>
+        ))}
+      </nav>
+      <a class="lf-scroll-cue" href="#explore"><span>SCROLL TO EXPLORE</span><span aria-hidden="true">↓</span></a>
+    </section>
+
+    <section class="lf-chapter lf-discovery" id="explore" data-field-chapter="discovery" aria-labelledby="explore-title">
+      <div class="lf-section-head">
+        <p class="lf-section-head__index"><span>01</span> / ENTRY POINTS</p>
+        <div>
+          <p class="lf-eyebrow">從此刻的好奇開始</p>
+          <h2 id="explore-title">研究的入口，<br /><em>由你決定。</em></h2>
+          <p class="lf-section-head__description">不必知道完整的技術名稱。可以提出問題、循著領域走，也可以先讀一篇研究。</p>
+        </div>
+      </div>
+
+      <div class="lf-paths" aria-label="開始探索的三種方式">
+        <article class="lf-path lf-path--search">
+          <div class="lf-path__index">01 <span>QUESTION / SEARCH</span></div>
+          <div class="lf-path__content">
+            <h3>帶著一個問題進來。</h3>
+            <p>搜尋實際收錄的技術研究、方法與案例，從具體問題找到閱讀線索。</p>
+            <form class="lf-search-form" action={BASE + 'search/'} method="get" role="search">
+              <label class="lf-search-form__label" for="lf-home-search">搜尋研究關鍵字</label>
+              <div class="lf-search-form__control">
+                <input id="lf-home-search" name="q" type="search" placeholder="例如：WebGPU、Agent、資料治理" autocomplete="off" />
+                <button type="submit" aria-label="前往全文搜尋"><span class="lf-search-form__button-text">搜尋</span><span aria-hidden="true">↗</span></button>
+              </div>
+            </form>
+          </div>
+          <a class="lf-path__aside" href={BASE + 'search/'} aria-label="開啟完整全文搜尋頁">
+            <span>OPEN THE INDEX</span><span aria-hidden="true">↗</span>
+          </a>
+        </article>
+
+        <article class="lf-path lf-path--domains">
+          <div class="lf-path__index">02 <span>FIELD / DOMAINS</span></div>
+          <div class="lf-path__content">
+            <h3>循著研究領域前進。</h3>
+            <p>從跨領域知識地圖切入，再逐步縮小到主題與具體文章。</p>
+            <ul class="lf-domain-links" aria-label="精選研究領域">
+              {domainHighlights.map(domain => (
+                <li>
+                  <a href={BASE + 'domains/' + domain.id + '/'}>
+                    <span>{domain.label}</span><small>{String(domain.count).padStart(2, '0')}</small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <a class="lf-path__aside" href={BASE + 'library/'}>
+            <span>ALL DOMAINS</span><span aria-hidden="true">↗</span>
+          </a>
+        </article>
+
+        <article class="lf-path lf-path--reading">
+          <div class="lf-path__index">03 <span>READ / CURATED</span></div>
+          <div class="lf-path__content">
+            <h3>先讀一篇，再找到下一個問題。</h3>
+            <p>精選三個切入角度：即時圖形、代理治理與實際設備。文章保留來源及尚待驗證的邊界。</p>
+          </div>
+          <a class="lf-path__aside" href="#featured">
+            <span>START READING</span><span aria-hidden="true">↗</span>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <section class="lf-chapter lf-featured" id="featured" data-field-chapter="featured" aria-labelledby="featured-title">
+      <div class="lf-section-head lf-section-head--compact">
+        <p class="lf-section-head__index"><span>02</span> / SELECTED RESEARCH</p>
+        <div>
+          <p class="lf-eyebrow">研究選讀</p>
+          <h2 id="featured-title">從一個觀察，<br /><em>走入完整脈絡。</em></h2>
+          <p class="lf-section-head__description">這些是站內真實研究文件，不是示範用的虛構作品。每一篇都可以繼續追索原始資料。</p>
+        </div>
+      </div>
+
+      <ol class="lf-feature-list">
+        {spotlights.map(({ doc, eyebrow, question }, i) => (
+          <li class="lf-feature">
+            <div class="lf-feature__index" aria-hidden="true">{String(i + 1).padStart(2, '0')}<span class="lf-feature__index-line"></span></div>
+            <div class="lf-feature__main">
+              <p class="lf-feature__eyebrow">{eyebrow} <span>·</span> {displayDomain(doc.group)}</p>
+              <p class="lf-feature__question">{question}</p>
+              <h3><a href={doc.href}>{doc.publicTitle}<span class="lf-feature__title-arrow" aria-hidden="true">↗</span></a></h3>
+              <p class="lf-feature__summary">{doc.summary}</p>
+              <a class="lf-feature__read" href={doc.href}>閱讀研究與來源 <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="lf-feature__meta">
+              <span>DOCUMENT / {String(i + 1).padStart(3, '0')}</span>
+              <span>{doc.topic}</span>
+              <span>{doc.kind} · 原始路徑可追溯</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="lf-featured__foot">
+        <p>以上是入口，不是終點。典藏持續保留不同研究的脈絡與限制。</p>
+        <a class="lf-text-link" href={BASE + 'library/'}>瀏覽全部 {docs.length} 份公開文件 <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="lf-chapter lf-method" id="method" data-field-chapter="method" aria-labelledby="method-title">
+      <div class="lf-section-head lf-section-head--method">
+        <p class="lf-section-head__index"><span>03</span> / METHOD & PROVENANCE</p>
+        <div>
+          <p class="lf-eyebrow">研究不止於答案</p>
+          <h2 id="method-title">重要的不是結論，<br /><em>而是如何抵達。</em></h2>
+          <p class="lf-section-head__description">把來源、判斷依據與尚未釐清之處，留在讀者看得到的地方。</p>
+        </div>
+      </div>
+      <div class="lf-method-grid">
+        <div class="lf-method__statement">
+          <p class="lf-method__quote" aria-label="研究信條">OBSERVE<br /><span>QUESTION</span><br />VERIFY<span class="lf-method__period">.</span></p>
+          <p>一份研究可以提出方向，也必須容得下新的證據。閱讀時，請留意內容的日期、原始來源與適用條件。</p>
+        </div>
+        <ol class="lf-method-list">
+          <li><span>01 / SOURCE</span><div><h3>保留可追索的起點</h3><p>研究頁保留原始文件與來源路徑；重要主張應回到原始資料，確認其背景與版本。</p></div></li>
+          <li><span>02 / EDITORIAL</span><div><h3>區分導讀與歷史原文</h3><p>公開導讀協助閱讀，但不等於原始文件每一句都經過獨立事實查核。</p></div></li>
+          <li><span>03 / UNCERTAINTY</span><div><h3>讓限制保持可見</h3><p>未量測的效能、尚未實測的工具、待重新核對的版本與授權，都不應被寫成確定的結果。</p></div></li>
+        </ol>
+      </div>
+      <div class="lf-method__ending">
+        <div><p class="lf-eyebrow">THE OBSERVATORY / OPEN ARCHIVE</p><p>下一個值得探索的問題，或許就在這裡。</p></div>
+        <a class="lf-button lf-button--primary" href={BASE + 'library/'}><span>開始探索 {docs.length} 份公開文件</span><span class="lf-arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </div>
+</Base>

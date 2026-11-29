@@ -3,7 +3,7 @@ import {readdirSync,readFileSync,existsSync,statSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join,relative,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {canonicalHome,legacyRedirect} from './unify-home.mjs';
+import {canonicalHome,legacyRedirect,v3HomeRedirect} from './unify-home.mjs';
 import {verifyOriginalArchive,verifyResearchGraph} from './postbuild-verify.mjs';
 import {allDocs,BASE} from '../src/lib/catalog.mjs';
 
@@ -25,14 +25,7 @@ export function verifyPagesRoot(source,publish){
   }
   assert(readFileSync(join(publish,'.nojekyll')).length===0,'nojekyll marker must be empty');
   const home=readFileSync(join(publish,'index.html'),'utf8');
-  assert(home===canonicalHome(readFileSync(join(source,'atlas/sanctum/index.html'),'utf8')),'canonical root differs from the reviewed built source');
-  assert(home.includes('技術研究與實作知識庫'),'Canonical Sanctum missing');
-  assert(home.includes('class="world-backdrop"'),'Primary art scene missing');
-  assert(!home.includes('THE UNKNOWN,'),'Retired V2 incorrectly owns root');
-  assert(home.includes('href="https://waydefu.github.io/Research-/"'),'Canonical URL missing');
-  assert(!home.includes('content="noindex"'),'Production home blocked from indexing');
-  assert(home.includes('/Research-/v3/atlas/sanctum/assets/world-desktop.webp'),'Real local world image missing');
-  assert(home.includes('href="/Research-/v3/library/"'),'Research library route missing');
+  assert(home===canonicalHome(readFileSync(join(source,'index.html'),'utf8')),'canonical root differs from the reviewed built source');
   assert(!home.includes('href="/Research-/v2/"'),'Retired V2 linked from primary home');
 
   const previous=walk(join(publish,'v2'));
@@ -41,6 +34,8 @@ export function verifyPagesRoot(source,publish){
   assert(redirect===legacyRedirect,'compatibility redirect differs from generated contract');
   assert(redirect.includes('url=/Research-/v3/library/'),'Old V2 URL must lead to research');
   assert(redirect.includes('noindex,follow'),'Retired route indexed as independent site');
+  const v3Redirect=readFileSync(join(publish,'v3/index.html'),'utf8');
+  assert(v3Redirect===v3HomeRedirect,'secondary V3 redirect differs from generated contract');
   for(const name of ['app.js','styles.css','reader-links.js','data/research-index.json']){
     assert(!existsSync(join(publish,'v2',name)),'Legacy site artifact still published: '+name);
   }
@@ -54,9 +49,15 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const original=walk(source),copied=walk(v3);
   assert(original.length>70,'Research site artifacts unexpectedly few');
   assert(JSON.stringify(original)===JSON.stringify(copied),'Astro V3 copied incompletely');
-  for(const path of original)assert(hash(join(source,path))===hash(join(v3,path)),'Altered research file: '+path);
+  // Only /v3/index.html intentionally differs. It must be the exact noindex
+  // compatibility redirect, while all research, scripts and assets remain
+  // byte-identical to the verified Astro output.
+  for(const path of original){
+    if(path==='index.html')continue;
+    assert(hash(join(source,path))===hash(join(v3,path)),'Altered research file: '+path);
+  }
 
-  for(const path of ['index.html','library/index.html','search/index.html','graph.json','pagefind/pagefind.js','404.html','atlas/sanctum/assets/world-mobile.webp']){
+  for(const path of ['index.html','library/index.html','search/index.html','graph.json','pagefind/pagefind.js','404.html']){
     assert(existsSync(join(v3,path)),'Missing V3 route or asset: '+path);
   }
   const docs=allDocs();
@@ -71,6 +72,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   verifyResearchGraph(graph);
   verifyOriginalArchive(JSON.parse(readFileSync(join(v3,'original-search-index.json'),'utf8')),docs);
   const v3index=readFileSync(join(v3,'index.html'),'utf8');
-  assert(v3index.includes('url=/Research-/'),'Secondary home must redirect to canonical root');
+  assert(v3index===v3HomeRedirect,'Secondary home redirect differs from the generated contract');
+  assert(v3index.includes('noindex,follow')&&v3index.includes('url=/Research-/'),'Secondary home must remain noindex and redirect to the root');
   console.log('Single-site Pages PASS: 1 home, 1 original V3 archive, 1 V2 compatibility redirect, '+docs.length+' source articles, '+original.length+' assets.');
 }

@@ -1,4 +1,26 @@
-# Research-｜現況（2026-11-06）
+# Research-｜工作區現況（2026-11-29，重構候驗）
+
+> 本頁分成「當次工作區候選實作」與「2026-11-06 歷史已驗證快照」。後者的數字、SHA 與上線說法**已被本次重構目標取代**，不能拿來宣稱本工作區的新首頁已部署、測試全綠或取得 Owner 簽核。遠端 main／PR／Actions／Pages 仍須當場查證。
+
+## 當次 Owner 授權與候選狀態
+
+- **方向：** 六位代理協作全面重構 UI/UX，候選設計名稱 **Liminal Field**；可重構網站視覺、技術與頁面契約，不改研究原文，不放寬來源／安全／無障礙，也不得自行合併或部署。
+- **單一首頁：** Astro `site/src/pages/index.astro` 負責 `/Research-/` 真正首頁，`site/src/layouts/Base.astro` 提供全站一致的無 JS 導覽。`site/src/components/FieldStage.astro` 的光場是漸進增強，必須可 reduced-motion、在無 JS 或圖形不支援時正常閱讀。
+- **發布組裝：** `site/scripts/unify-home.mjs` 將 `dist/index.html` byte-identical 生成公開 root；`/Research-/v3/index.html` 保留 `noindex` root 轉址，`/Research-/v2/index.html` 保留 `noindex` V3 典藏轉址。`site/scripts/verify-pages-bundle.mjs` 檢查路徑、exact bytes、來源檢索、文件圖及安全排除。
+- **研究不變：** 目前 `site/src/lib/catalog.mjs` 在本地列出 **125 份原始來源、12 個領域**；V3 research／governance／design 的 slug 不變，保留 Search、Pagefind、來源 SHA、原始 Markdown 檢索與 `graph.json`；`docs/governance/THREAT-MODEL.md` 不出現在公開路由／索引／圖譜。
+- **歷史預覽：** Sanctum 原靜態版留在 `/Research-/v3/atlas/sanctum/`，WebGL2 奇點在 `/Research-/v3/observatory/`；兩者不是此候選版的 root 真值，也不代表真機證據。
+
+## 目前驗證及不得宣稱的事項
+
+| 狀態 | 證據與界線 |
+| --- | --- |
+| 已執行 | `node --test tests/artifact-integrity.test.mjs tests/repo-navigation.test.mjs`：14/14 PASS，包括損壞 root／redirect／語義入口負測（2026-11-29 本地工作區） |
+| 尚待總整合 | 新 Astro root 的全套 `npm run check`、`npm run build`、`npm run provenance`、`unify-home`／`verify-pages-bundle`、兩組 Playwright E2E、完整倉庫治理測試，須在共同修改完成後於同一 tree 驗證 |
+| 尚無證據 | 已合併或部署的新 Liminal Field 版本、Owner 人工視覺簽核、POCO／iPhone 真機 FPS／耗電／發熱、TalkBack／VoiceOver、第三方權利逐項通過 |
+
+---
+
+## 歷史快照：2026-11-06（以下內容保留作追溯，已非當前 UI 工作區驗收）
 
 > 這是**帶日期的快照**，不是自動更新的看板。動手前先查 [main commits](https://github.com/waydefu/Research-/commits/main)、[Open PR](https://github.com/waydefu/Research-/pulls)、[Actions](https://github.com/waydefu/Research-/actions)。2026-11-04 的舊版已封存為 [archive/CURRENT-STATUS-2026-11-04.md](./archive/CURRENT-STATUS-2026-11-04.md)；文件分類見 [DOCS-INDEX.md](./DOCS-INDEX.md)。
 
@@ -53,4 +75,5 @@
 
 ## 修訂紀錄
 
+- 2026-11-29：新增 Liminal Field 工作區候選重構現況，明示歷史 2026-11-06 的 PASS、SHA 與部署結論不適用新版本；完整 build/E2E 與人工／真機驗收仍待完成。
 - 2026-11-06：重寫為只含已查證事實的現況；舊版原樣封存。
