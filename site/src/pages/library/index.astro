@@ -141,6 +141,7 @@ const counts=new Map(topics.map(topic=>[topic,docs.filter(d=>d.topic===topic).le
       }
       update();
     };
+    form.addEventListener('submit',event=>{event.preventDefault();update(true);});
     form.addEventListener('input',()=>update(true));
     form.addEventListener('change',()=>update(true));
     form.addEventListener('reset',()=>requestAnimationFrame(()=>update(true)));
