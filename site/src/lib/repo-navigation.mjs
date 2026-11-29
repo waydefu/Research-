@@ -32,8 +32,8 @@ export const REPO_NAVIGATION = Object.freeze([
   {
     id:'pages',title:'典藏、搜尋與全文閱讀',intent:'頁面／主題入口或全文搜尋錯誤',
     entry:'site/src/pages/library/index.astro',
-    paths:['site/src/pages/library/index.astro','site/src/pages/domains/[domain].astro','site/src/pages/[collection]/[...slug].astro','site/src/pages/search.astro','site/src/layouts/Base.astro','site/src/lib/atlas-concepts.mjs','site/src/styles/global.css'],
-    checks:['site/tests/pages/research-discovery.spec.mjs','site/tests/browser/p0.spec.mjs','site/tests/pages/p1-mobile-clarity.spec.mjs']
+    paths:['site/src/pages/library/index.astro','site/src/pages/domains/[domain].astro','site/src/pages/[collection]/[...slug].astro','site/src/pages/search.astro','site/src/experience/search/controller.js','site/src/layouts/Base.astro','site/src/lib/atlas-concepts.mjs','site/src/styles/global.css'],
+    checks:['site/tests/pages/research-discovery.spec.mjs','site/tests/browser/p0.spec.mjs','site/tests/browser/search-reliability.spec.mjs','site/tests/search-controller.test.mjs','site/tests/pages/p1-mobile-clarity.spec.mjs']
   },
   {
     id:'homepage',title:'單一 Sanctum 首頁與 Astro 發布',intent:'首頁視覺、跨頁連結、舊版入口轉址及單一 Pages 封裝',

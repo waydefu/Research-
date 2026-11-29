@@ -4,11 +4,10 @@ import {join,resolve} from 'node:path';
 import {allDocs,ROOT} from '../src/lib/catalog.mjs';
 import {visualForDoc,renderResearchArt,visualCoverage} from '../src/lib/research-visuals.mjs';
 
-export function generateResearchArt(docs=allDocs()){
+export function generateResearchArt(docs=allDocs(),folder=resolve(ROOT,'site/public/research-figures')){
   const coverage=visualCoverage(docs);
   if(coverage.known!==coverage.total||coverage.filenames.length!==coverage.total)
     throw new Error('研究原創視覺覆蓋率／檔名不一致：'+JSON.stringify(coverage));
-  const folder=resolve(ROOT,'site/public/research-figures');
   mkdirSync(folder,{recursive:true});
   const manifest=[];
   for(const doc of docs){

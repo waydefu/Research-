@@ -170,6 +170,7 @@ test('first screen does not eagerly fetch the shader module',async({page})=>{
 });
 test('the shader really paints: a hot core, a dark void and moving frames',async({page})=>{
   test.setTimeout(90_000);
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await page.setViewportSize({width:1280,height:800});
   await page.goto(PREVIEW+'?phase=1&q=low');
   const scene=page.locator('#obs-scene');
@@ -177,6 +178,7 @@ test('the shader really paints: a hot core, a dark void and moving frames',async
   test.skip(!await webgl2(page),'WebGL2 unavailable: poster fallback covered separately');
   await expect(scene).toHaveAttribute('data-renderer','shader',{timeout:30_000});
   await expect.poll(()=>scene.getAttribute('data-frames').then(Number),{timeout:30_000}).toBeGreaterThan(1);
+  await expect.poll(()=>scene.getAttribute('data-phase').then(Number),{timeout:30_000}).toBeGreaterThan(.9);
   const s=await stats(page,scene);
   expect(s.max,'a white-hot core must exist').toBeGreaterThan(.85);
   // Measured 0.19 on the default theme at phase 1 (violet haze fills part of the void).
@@ -300,6 +302,7 @@ test('simulated WebGL context loss hides inactive controls and restores the shad
     const extension=context?.getExtension('WEBGL_lose_context');
     if(!extension)return false;
     window.__observatoryContextExtension=extension;
+    window.__observatoryLostCanvas=canvas;
     extension.loseContext();
     return true;
   });
@@ -311,4 +314,55 @@ test('simulated WebGL context loss hides inactive controls and restores the shad
   await page.evaluate(()=>window.__observatoryContextExtension.restoreContext());
   await expect(stage).toHaveAttribute('data-renderer','shader',{timeout:30_000});
   await expect(page.locator('#obs-controls')).toBeVisible();
+  expect(await page.evaluate(()=>window.__observatoryLostCanvas===document.querySelector('#obs-fx-root canvas'))).toBe(true);
+});
+
+test('reduced-motion scene idles instead of continuously requesting animation frames',async({page})=>{
+  test.setTimeout(60_000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>{
+    window.__obsStaticTicks=0;
+    const request=window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame=cb=>request(time=>{
+      window.__obsStaticTicks++;
+      cb(time);
+    });
+  });
+  await page.goto(PREVIEW+'?q=low');
+  const scene=page.locator('#obs-scene');
+  await scene.scrollIntoViewIfNeeded();
+  test.skip(!await webgl2(page),'WebGL2 unavailable: poster fallback covered separately');
+  await expect(scene).toHaveAttribute('data-renderer','shader',{timeout:25_000});
+  await expect(scene).toHaveAttribute('data-phase','0.86');
+  await expect(page.getByRole('button',{name:'播放動態'})).toHaveAttribute('aria-pressed','true');
+  // Allow the first resize/measurement callbacks to settle; afterward no
+  // WebGL frame or recurring requestAnimationFrame callback is necessary.
+  await page.waitForTimeout(600);
+  const frameCount=await scene.getAttribute('data-frames');
+  const ticks=await page.evaluate(()=>window.__obsStaticTicks);
+  await page.waitForTimeout(600);
+  expect(await scene.getAttribute('data-frames')).toBe(frameCount);
+  expect(await page.evaluate(()=>window.__obsStaticTicks)).toBe(ticks);
+});
+
+test('persisted pagehide suspends the renderer and pageshow resumes the same canvas',async({page})=>{
+  test.setTimeout(80_000);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto(PREVIEW+'?q=low');
+  const scene=page.locator('#obs-scene');
+  await scene.scrollIntoViewIfNeeded();
+  test.skip(!await webgl2(page),'WebGL2 unavailable: poster fallback covered separately');
+  await expect(scene).toHaveAttribute('data-renderer','shader',{timeout:25_000});
+  await page.evaluate(()=>{
+    window.__obsCacheCanvas=document.querySelector('#obs-fx-root canvas');
+    window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));
+  });
+  await page.waitForTimeout(200);
+  const count=Number(await scene.getAttribute('data-frames'));
+  await page.waitForTimeout(400);
+  expect(Number(await scene.getAttribute('data-frames'))).toBe(count);
+  await expect(scene).toHaveAttribute('data-renderer','shader');
+  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+  await expect.poll(()=>scene.getAttribute('data-frames').then(Number),{timeout:20_000}).toBeGreaterThan(count);
+  expect(await page.evaluate(()=>window.__obsCacheCanvas===document.querySelector('#obs-fx-root canvas'))).toBe(true);
 });

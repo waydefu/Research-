@@ -94,6 +94,44 @@ class UsageAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(UsageDataError, "cache subset"):
             summarize(self.path)
 
+    def test_duplicate_usage_metrics_are_not_silently_overwritten(self):
+        row = json.dumps(self.record())
+        self.path.write_text(row[:-1] + ', "input_tokens": 0}\n', encoding="utf-8")
+        with self.assertRaisesRegex(UsageDataError, "duplicate JSON object key"):
+            summarize(self.path)
+
+    def test_nonstandard_json_constants_fail_even_in_optional_fields(self):
+        row = json.dumps(self.record())
+        self.path.write_text(row[:-1] + ', "optional": NaN}\n', encoding="utf-8")
+        with self.assertRaisesRegex(UsageDataError, "non-standard JSON constant"):
+            summarize(self.path)
+
+    def test_numeric_json_cost_preserves_decimal_precision(self):
+        row = json.dumps(self.record(cost_usd=None))
+        self.path.write_text(row.replace('"cost_usd": null', '"cost_usd": 0.1234567890123456789') + "\n", encoding="utf-8")
+        self.assertEqual(summarize(self.path)["total_cost_usd"], "0.1234567890123456789")
+
+    def test_decimal_total_preserves_more_than_default_28_digits(self):
+        self.put([self.record(cost_usd="0.123456789012345678901234567890123456789"),
+                  self.record(cost_usd="0.000000000000000000000000000000000000001")])
+        result = summarize(self.path)
+        expected = "0.123456789012345678901234567890123456790"
+        self.assertEqual(result["total_cost_usd"], expected)
+        self.assertEqual(result["cost_per_success_usd"], expected)
+
+    def test_invalid_utf8_reports_line_number(self):
+        self.path.write_bytes((json.dumps(self.record()) + "\n").encode() + b"\xff\n")
+        with self.assertRaisesRegex(UsageDataError, "Line 2: input is not UTF-8"):
+            summarize(self.path)
+
+    def test_out_of_range_cost_is_rejected_cleanly(self):
+        self.put([self.record(cost_usd="1e999999999")])
+        with self.assertRaisesRegex(UsageDataError, "cost out of supported range"):
+            summarize(self.path)
+        self.put([self.record(cost_usd="1e-999999999")])
+        with self.assertRaisesRegex(UsageDataError, "cost out of supported range"):
+            summarize(self.path)
+
     def test_threshold_report_is_not_hard_budget(self):
         self.put([self.record()])
         r=summarize(self.path,10)
