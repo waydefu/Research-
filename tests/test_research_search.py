@@ -118,6 +118,8 @@ class ResearchSearchTests(unittest.TestCase):
     def test_nul_query_uses_literal_source_matching(self):
         self.add_document("nul.md", "pre\0post")
         create_index(self.root, self.db)
+        self.assertEqual(verify(self.root, self.db)["status"], "fresh")
+        self.assertEqual(search("pre", root=self.root, db_path=self.db)["results"][0]["path"], "nul.md")
         result = search("e\0p", root=self.root, db_path=self.db)["results"]
         self.assertEqual([r["path"] for r in result], ["nul.md"])
         self.assertEqual(search("post", root=self.root, db_path=self.db)["results"][0]["path"], "nul.md")

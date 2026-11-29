@@ -190,7 +190,12 @@ def search(query: str, limit: int = 5, root: Path = ROOT, db_path: Path = DEFAUL
                 continue
             # An intact stored body is not proof of intact FTS postings. Never
             # let a missing candidate silently suppress an exact source match.
-            if candidates is not None and path not in candidates:
+            # Older supported SQLite trigram tokenizers stop at an embedded NUL.
+            # The verified source is authoritative for matches beyond that
+            # boundary; requiring a posting there would reject a healthy index.
+            nul_at = body.find("\0")
+            indexed_prefix = nul_at == -1 or match.end() <= nul_at
+            if candidates is not None and path not in candidates and indexed_prefix:
                 raise IndexErrorState("Index stale/incomplete (missing matching postings). Run explicit build.")
             at = match.start()
             line = body.count("\n",0,at)+1
