@@ -184,9 +184,11 @@ test('Liminal root retains four semantic chapters, genuine research and native s
   expect(max).toBeGreaterThan(900);
   await page.locator('.lf-chapter-nav a[href="#method"]').click();
   await expect(page).toHaveURL(/#method$/);
-  const methodTop=await page.locator('#method').evaluate(el=>el.getBoundingClientRect().top);
-  expect(methodTop).toBeGreaterThanOrEqual(-120);
-  expect(methodTop).toBeLessThan(180);
+  // Anchor links use native smooth scrolling; wait for that transition to
+  // settle rather than sampling the in-flight position immediately.
+  const methodTop=()=>page.locator('#method').evaluate(el=>el.getBoundingClientRect().top);
+  await expect.poll(methodTop).toBeLessThan(180);
+  expect(await methodTop()).toBeGreaterThanOrEqual(-120);
 });
 
 test('Liminal homepage remains readable and actionable without JavaScript',async({browser})=>{

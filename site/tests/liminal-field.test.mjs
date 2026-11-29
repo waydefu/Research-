@@ -22,6 +22,7 @@ function fakeField({ mode = 'home', reduced = false, mobile = false, saveData = 
   const motion = Object.assign(new EventTarget(), { matches: reduced });
   const narrow = Object.assign(new EventTarget(), { matches: mobile });
   const scheduled = new Map();
+  const mutationObservers = new Set();
   let nextId = 0;
   const win = Object.assign(new EventTarget(), {
     innerWidth: 1280, innerHeight: 800, devicePixelRatio: 2,
@@ -30,7 +31,11 @@ function fakeField({ mode = 'home', reduced = false, mobile = false, saveData = 
     cancelAnimationFrame(id) { scheduled.delete(id); },
     matchMedia(query) { return query.includes('reduced-motion') ? motion : narrow; },
     IntersectionObserver: class { observe() {} disconnect() {} },
-    MutationObserver: class { observe() {} disconnect() {} },
+    MutationObserver: class {
+      constructor(callback) { this.callback = callback; }
+      observe(target, options) { this.target = target; this.options = options; mutationObservers.add(this); }
+      disconnect() { mutationObservers.delete(this); }
+    },
   });
   const doc = Object.assign(new EventTarget(), {
     hidden: false, defaultView: win,
@@ -42,7 +47,22 @@ function fakeField({ mode = 'home', reduced = false, mobile = false, saveData = 
     querySelector(selector) { return selector === '[data-liminal-canvas]' ? canvas : null; },
     getBoundingClientRect() { return { width: win.innerWidth, height: win.innerHeight }; },
     hasAttribute(name) { return attrs.has(name); },
-    setAttribute(name) { attrs.add(name); },
+    setAttribute(name) {
+      attrs.add(name);
+      for (const observer of mutationObservers) {
+        if (observer.target === stage && observer.options.attributeFilter.includes(name)) {
+          queueMicrotask(() => observer.callback([{ attributeName: name }]));
+        }
+      }
+    },
+    removeAttribute(name) {
+      attrs.delete(name);
+      for (const observer of mutationObservers) {
+        if (observer.target === stage && observer.options.attributeFilter.includes(name)) {
+          queueMicrotask(() => observer.callback([{ attributeName: name }]));
+        }
+      }
+    },
   };
   const frame = now => {
     const callbacks = [...scheduled.values()];
@@ -118,5 +138,21 @@ test('reduced-motion, save-data, archive, pause, and lost contexts never animate
   assert.equal(ui.scheduled.size, 1);
   field.pause();
   assert.equal(ui.scheduled.size, 0);
+  field.destroy();
+});
+
+test('attribute-driven pause never paints synchronously and resumes on removal', async () => {
+  const ui = fakeField();
+  const field = mountLiminalField(ui.stage);
+  const paintedBeforePause = ui.operations.stroke;
+  ui.stage.setAttribute('data-paused');
+  await Promise.resolve(); // MutationObserver microtask checkpoint.
+  assert.equal(field.getState().paused, true);
+  assert.equal(ui.scheduled.size, 0);
+  assert.equal(ui.operations.stroke, paintedBeforePause);
+  ui.stage.removeAttribute('data-paused');
+  await Promise.resolve();
+  assert.equal(field.getState().paused, false);
+  assert.equal(ui.scheduled.size, 1);
   field.destroy();
 });

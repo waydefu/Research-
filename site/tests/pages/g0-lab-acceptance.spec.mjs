@@ -28,7 +28,19 @@ for(const size of sizes){
       await expect(page.getByRole('heading',{level:1})).toHaveCount(1);
       await expect(page.getByRole('heading',{level:1})).toBeVisible();
       await expect(page.locator(item.selector).first()).toBeVisible();
-      await expect(page.getByRole('navigation',{name:'主要導覽'})).toHaveCount(1);
+      // The desktop navigation is intentionally excluded from the accessibility
+      // tree at mobile widths; assert the actual accessible disclosure instead.
+      await expect(page.locator('.global-header nav.desktop-nav[aria-label="主要導覽"]')).toHaveCount(1);
+      if(size.width<=900){
+        const menu=page.locator('.global-header details.mobile-menu');
+        await expect(menu.locator('summary')).toBeVisible();
+        await menu.locator('summary').click();
+        await expect(page.getByRole('navigation',{name:'手機主要導覽'})).toBeVisible();
+        await menu.locator('summary').click();
+        await expect(menu).not.toHaveAttribute('open');
+      }else{
+        await expect(page.getByRole('navigation',{name:'主要導覽'})).toBeVisible();
+      }
       await expect(page.locator('a.skip[href="#main"]')).toHaveCount(1);
       const evidence=await page.evaluate(()=>{
         const root=document.documentElement,body=document.body;

@@ -50,13 +50,15 @@ test('Liminal Field stops drawing when paused, hidden or reduced-motion is enabl
   await expect(stage).toHaveAttribute('data-field-renderer', 'canvas');
   await expect.poll(() => countStrokes(page)).toBeGreaterThan(0);
 
-  await stage.evaluate(el => el.setAttribute('data-paused', ''));
+  // The stage was already asserted above. Direct page.evaluate avoids a second
+  // Playwright locator waitForSelector protocol round-trip during live canvas.
+  await page.evaluate(() => document.querySelector('[data-liminal-field]').setAttribute('data-paused', ''));
   await page.waitForTimeout(100);
   const pausedAt = await countStrokes(page);
   await page.waitForTimeout(220);
   expect(await countStrokes(page)).toBe(pausedAt);
 
-  await stage.evaluate(el => el.removeAttribute('data-paused'));
+  await page.evaluate(() => document.querySelector('[data-liminal-field]').removeAttribute('data-paused'));
   await expect.poll(() => countStrokes(page)).toBeGreaterThan(pausedAt);
 
   await page.evaluate(() => {

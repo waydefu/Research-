@@ -82,8 +82,9 @@ export function mountLiminalField(stage) {
 
   const sync = () => {
     if (!canRun()) {
+      // Keep the last complete frame. Pausing/reducing motion must not trigger
+      // an extra synchronous Canvas pass while Chromium is under load.
       stop();
-      if (!doc.hidden && !state.failed) paint();
       return;
     }
     if (state.running) return;

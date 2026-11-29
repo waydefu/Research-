@@ -57,7 +57,9 @@ for (const width of [360,393]) {
     const page=await context.newPage();
     try {
       await page.goto(DOC);
-      await expect(page.locator('.document h1')).toBeVisible();
+      // The preserved original Markdown can also contain an h1 inside its
+      // collapsed source record; target the public article heading explicitly.
+      await expect(page.locator('.document-title h1')).toBeVisible();
       await expect(page.locator('.reader-mobile-toc')).toBeVisible();
       const toc=page.locator('.reader-mobile-toc');
       await toc.locator('summary').click();
