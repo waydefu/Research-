@@ -39,12 +39,16 @@ export function mountLiminalField(stage) {
     width: 1, height: 1, mobile: Boolean(compact?.matches), ratio: 1,
     chapter: 0, targetChapter: 0, seconds: 0,
     running: false, paused: stage.hasAttribute('data-paused'), failed: false,
-    lastDrawn: null, raf: null,
+    lastDrawn: null, raf: null, timer: null,
+    targetFramesPerSecond: compact?.matches ? 8 : 12,
+    quality: 1, lastPaintMs: 0, slowPaints: 0,
   };
   const stop = () => {
     state.running = false;
     if (state.raf !== null) win.cancelAnimationFrame(state.raf);
+    if (state.timer !== null && typeof win.clearTimeout === 'function') win.clearTimeout(state.timer);
     state.raf = null;
+    state.timer = null;
     state.lastDrawn = null;
   };
   const canRun = () => !doc.hidden && !state.paused && !state.failed
@@ -52,11 +56,23 @@ export function mountLiminalField(stage) {
     && typeof win.requestAnimationFrame === 'function';
 
   const paint = () => {
+    const start = win.performance?.now?.() ?? Date.now();
     try {
       drawLiminalField(ctx, {
         width: state.width, height: state.height,
-        time: state.seconds, chapter: state.chapter, mobile: state.mobile,
+        time: state.seconds, chapter: state.chapter,
+        mobile: state.mobile, quality: state.quality,
       });
+      state.lastPaintMs = Math.max(0, (win.performance?.now?.() ?? Date.now()) - start);
+      const slowThreshold = state.mobile ? 10 : 14;
+      state.slowPaints = state.lastPaintMs > slowThreshold ? state.slowPaints + 1 : 0;
+      if (state.slowPaints >= 2) {
+        // Browser software rasterization can be far slower than CSS/SVG. Keep
+        // pointer, keyboard and page-script tasks responsive under that load.
+        state.quality = Math.max(.4, state.quality * .75);
+        state.targetFramesPerSecond = Math.max(state.mobile ? 5 : 6, Math.floor(state.targetFramesPerSecond * .75));
+        state.slowPaints = 0;
+      }
     } catch {
       // Canvas failures must never take the article or navigation down.
       stop();
@@ -66,18 +82,33 @@ export function mountLiminalField(stage) {
     }
   };
 
+  const scheduleNext = () => {
+    if (!state.running) return;
+    if (typeof win.setTimeout === 'function') {
+      // A real idle interval, not 60 rAF callbacks that merely skip drawing.
+      // Timer is canceled on visibility/pause/pagehide alongside rAF.
+      state.timer = win.setTimeout(() => {
+        state.timer = null;
+        if (state.running) state.raf = win.requestAnimationFrame(tick);
+      }, 1000 / state.targetFramesPerSecond);
+    } else {
+      state.raf = win.requestAnimationFrame(tick);
+    }
+  };
+
   const tick = now => {
     state.raf = null;
     if (!state.running) return;
     const budget = fieldRenderBudget({ width: state.width, height: state.height, mobile: state.mobile });
-    if (state.lastDrawn === null || now - state.lastDrawn >= 1000 / budget.maxFramesPerSecond - 1) {
+    const frameInterval = 1000 / Math.min(budget.maxFramesPerSecond, state.targetFramesPerSecond);
+    if (state.lastDrawn === null || now - state.lastDrawn >= frameInterval - 1) {
       const elapsed = state.lastDrawn === null ? 0 : Math.min(100, Math.max(0, now - state.lastDrawn));
       state.seconds += elapsed / 1000;
       state.chapter += (state.targetChapter - state.chapter) * Math.min(1, elapsed / 450);
       paint();
       state.lastDrawn = now;
     }
-    if (state.running) state.raf = win.requestAnimationFrame(tick);
+    scheduleNext();
   };
 
   const sync = () => {
@@ -98,6 +129,7 @@ export function mountLiminalField(stage) {
     state.height = Math.max(1, Math.round(bounds.height || win.innerHeight || 1));
     state.mobile = Boolean(compact?.matches) || state.width < 721;
     const budget = fieldRenderBudget({ width: state.width, height: state.height, mobile: state.mobile });
+    state.targetFramesPerSecond = Math.min(state.targetFramesPerSecond, budget.preferredFramesPerSecond);
     state.ratio = Math.min(win.devicePixelRatio || 1, budget.pixelRatio);
     const bitmapWidth = Math.max(1, Math.round(state.width * state.ratio));
     const bitmapHeight = Math.max(1, Math.round(state.height * state.ratio));
@@ -111,7 +143,7 @@ export function mountLiminalField(stage) {
       stage.dataset.fieldRenderer = 'svg';
       return;
     }
-    paint();
+    if (!doc.hidden && !state.paused) paint();
   };
 
   const onVisibility = () => sync();

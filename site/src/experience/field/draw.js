@@ -17,13 +17,17 @@ const finite = (value, fallback = 0) => Number.isFinite(value) ? value : fallbac
 export function fieldRenderBudget({ width = 1, height = 1, mobile = false } = {}) {
   const safeWidth = Math.max(1, finite(width, 1));
   const safeHeight = Math.max(1, finite(height, 1));
-  const pixelBudget = mobile ? 430_000 : 1_100_000;
-  const maxRatio = mobile ? 1 : 1.5;
+  // Software-rasterized 2D canvas needs far less work than a GPU benchmark.
+  // The authored SVG already owns the static composition and fine highlights.
+  const pixelBudget = mobile ? 220_000 : 480_000;
+  const maxRatio = mobile ? 1 : 1.25;
   const ratio = Math.min(maxRatio, Math.sqrt(pixelBudget / (safeWidth * safeHeight)));
   return {
     pixelRatio: ratio,
     maxFramesPerSecond: mobile ? 15 : 30,
-    strandsPerSheet: mobile ? 38 : 82,
+    // Slow, low-amplitude motion reads smoothly below display refresh rates.
+    preferredFramesPerSecond: mobile ? 8 : 12,
+    strandsPerSheet: mobile ? 20 : 38,
   };
 }
 
@@ -101,32 +105,31 @@ export function drawLiminalField(ctx, {
   time = 0,
   chapter = 0,
   mobile = false,
+  quality = 1,
 } = {}) {
   const w = Math.max(1, finite(width, 1));
   const h = Math.max(1, finite(height, 1));
   const clock = finite(time);
   const phase = Math.min(1, Math.max(0, finite(chapter)));
-  const { strandsPerSheet } = fieldRenderBudget({ width: w, height: h, mobile });
+  const budget = fieldRenderBudget({ width: w, height: h, mobile });
+  const strandsPerSheet = Math.max(12, Math.round(budget.strandsPerSheet * Math.min(1, Math.max(.4, finite(quality, 1)))));
 
   ctx.clearRect(0, 0, w, h);
   ctx.save();
-  ctx.globalCompositeOperation = 'screen';
+  // Source-over is significantly cheaper on non-GPU Canvas implementations.
+  ctx.globalCompositeOperation = 'source-over';
 
-  // Wide folds first, then the hairlines: only nine paths use shadow blur.
+  // Three broad creases preserve spatial depth without costly per-frame blur.
+  // The SVG fallback supplies the static diffuse glow.
   for (let sheet = 0; sheet < 3; sheet++) {
     const glow = sheetGradient(ctx, sheet, 'cyan', w, h);
     ctx.strokeStyle = glow;
-    ctx.shadowBlur = mobile ? 8 : 15;
-    ctx.shadowColor = 'rgba(70, 212, 230, .45)';
-    ctx.lineWidth = mobile ? 2.2 : 3;
-    ctx.globalAlpha = .29;
-    for (const u of [-.56, 0, .56]) {
-      ctx.beginPath();
-      filamentPath(ctx, sheet, u, clock, phase, w, h, mobile);
-      ctx.stroke();
-    }
+    ctx.lineWidth = mobile ? 2.2 : 2.8;
+    ctx.globalAlpha = .46;
+    ctx.beginPath();
+    filamentPath(ctx, sheet, 0, clock, phase, w, h, mobile);
+    ctx.stroke();
   }
-  ctx.shadowBlur = 0;
   ctx.globalAlpha = 1;
 
   for (let sheet = 0; sheet < 3; sheet++) {
@@ -139,9 +142,9 @@ export function drawLiminalField(ctx, {
       ctx.beginPath();
       filamentPath(ctx, sheet, u, clock, phase, w, h, mobile);
       ctx.strokeStyle = glint ? gold : cyan;
-      ctx.lineWidth = glint ? .8 : .38 + (index % 7 === 0 ? .25 : 0);
+      ctx.lineWidth = glint ? .9 : .46 + (index % 7 === 0 ? .29 : 0);
       // The fine structures stay subordinate to editorial text.
-      ctx.globalAlpha = (.43 + .21 * (1 - Math.abs(u))) * (sheet === 1 ? .78 : 1);
+      ctx.globalAlpha = (.59 + .24 * (1 - Math.abs(u))) * (sheet === 1 ? .78 : 1);
       ctx.stroke();
     }
   }

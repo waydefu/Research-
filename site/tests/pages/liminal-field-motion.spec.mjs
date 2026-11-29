@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { fieldRenderBudget } from '../../src/experience/field/draw.js';
 
 const ROOT = '/Research-/';
 
@@ -40,10 +41,13 @@ async function installStrokeProbe(page) {
   });
 }
 
-for (const { width, height, frameCap, strokesPerFrame } of [
-  { width: 1440, height: 900, frameCap: 30, strokesPerFrame: 258 },
-  { width: 393, height: 852, frameCap: 15, strokesPerFrame: 126 },
+for (const { width, height, mobile } of [
+  { width: 1440, height: 900, mobile: false },
+  { width: 393, height: 852, mobile: true },
 ]) {
+  const budget = fieldRenderBudget({ width, height, mobile });
+  const frameCap = budget.maxFramesPerSecond;
+  const strokesPerFrame = 3 * (budget.strandsPerSheet + 2);
   test(`Liminal Field active canvas rendering is capped at ${frameCap}fps (${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
