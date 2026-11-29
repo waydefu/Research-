@@ -1,0 +1,45 @@
+---
+// Research illustrations and optional external demonstrations stay separate
+// from the editorial reading flow. No external iframe loads without consent.
+const {doc, researchVisual, external} = Astro.props;
+---
+{(researchVisual.src || doc.creator || doc.demos.length || external.length) && (
+  <section class="reader-materials" aria-label="研究材料與原始作品" id="research-materials" data-pagefind-ignore>
+    <header class="reader-materials-heading">
+      <p class="section-kicker">MATERIAL / PRIMARY WORKS</p>
+      <h2>研究材料與原始作品</h2>
+      <p>以下材料協助理解主題，與上方的研究正文分開呈現。示意圖不是外部實測，原作展示也不代表本站對作品效能或授權的保證。</p>
+    </header>
+    {researchVisual.src && <figure class="article-research-art">
+      <img src={researchVisual.src} alt={researchVisual.alt} width="720" height="480" loading="lazy" decoding="async"/>
+      <figcaption>本站原創技術示意圖，幫助理解研究主題；非作者原作畫面或實測結果。來源：{researchVisual.source}。</figcaption>
+    </figure>}
+    {(doc.creator || doc.demos.length || external.length) && (
+      <section class="source-studio" aria-label="原作者及研究外部來源">
+        <h3>原作者與可操作的示範</h3>
+        <p>保留原始來源與作者資訊；外部作品若允許嵌入，點擊才會載入。沒有嵌入授權或網站阻擋時，請直接到原站觀看。</p>
+        {doc.creator && (
+          <p class="source-original"><span>原作者／作品</span><a href={doc.creator.url} target="_blank" rel="noopener noreferrer">{doc.creator.label} ↗</a></p>
+        )}
+        {doc.demos.map((demo,i)=><div class="demo-record">
+          <h4>{demo.label}</h4><p>{demo.note}</p>
+          <div class="demo-controls">
+            <button class="demo-load" type="button" data-demo-url={demo.url} aria-controls={'demo-'+i} aria-expanded="false">在這裡載入示範</button>
+            <a href={demo.url} target="_blank" rel="noopener noreferrer">到原網站操作 ↗</a>
+          </div>
+          <div class="demo-viewport" id={'demo-'+i} hidden>
+            <iframe title={demo.label} loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin" allow="fullscreen" allowfullscreen></iframe>
+            <p>外部作品可能不允許 iframe 嵌入；若畫面空白或顯示拒絕連線，請使用上方原網站連結。</p>
+          </div>
+        </div>)}
+        {external.length>0 && (
+          <details class="source-index">
+            <summary>原文引用的其他外部資料（完整 {external.length} 筆，已去重）</summary>
+            <ul>{external.map(item=><li><a href={item.url} target="_blank" rel="noopener noreferrer">{item.label} ↗</a></li>)}</ul>
+          </details>
+        )}
+        {!doc.creator && <p class="source-disclaimer">這份研究尚未人工標記原作者；上述為原文提供的外部連結，不代表每一個連結都是創作者官網。</p>}
+      </section>
+    )}
+  </section>
+)}

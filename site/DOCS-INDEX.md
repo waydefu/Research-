@@ -1,6 +1,6 @@
 # 文件索引與狀態分類
 
-> 更新：2026-11-06。**每一份放在 `site/` 頂層或 `docs/governance/` 的 Markdown 都必須出現在本表**，由 `scripts/check_repository.py` 在 CI 強制檢查；新增文件卻沒有分類會失敗。
+> 更新：2026-11-29（網站工作區現況與 Astro root 重構；文件分類未增刪）。**每一份放在 `site/` 頂層或 `docs/governance/` 的 Markdown 都必須出現在本表**，由 `scripts/check_repository.py` 在 CI 強制檢查；新增文件卻沒有分類會失敗。
 
 ## 狀態怎麼讀
 

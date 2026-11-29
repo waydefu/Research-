@@ -1,42 +1,47 @@
-/* P1 design-token baseline: one declaration and explicit semantic layers.
-   Values of all existing --bg/--gold/... reading variables are unchanged. */
-:root{
-  color-scheme:dark;
-  /* Original research design direction, retained for future artwork decisions. */
-  --palette-space-0:#0a101d;
-  --palette-surface-0:#121d2d;
-  --palette-ink-primary:#eef3f4;
-  --palette-ink-muted:#9eacb9;
-  --palette-cyan-plasma:#40d4de;
-  --palette-gold-primary:#e4b451;
-  --palette-line-base:#2b3948;
+/* LIMINAL FIELD: one semantic palette across the observatory and research archive.
+   Shared variables are intentionally presentation-only; research records remain data. */
+:root {
+  color-scheme: dark;
 
-  /* Current public reading world; deliberately darker and softer than concept. */
-  --reading-bg:#080b11;
-  --reading-surface:#101723;
-  --reading-ink:#f0e6d4;
-  --reading-muted:#c0c7cc;
-  --reading-cyan:#91b9d0;
-  --reading-gold:#d9b579;
-  --reading-line:rgba(214,171,102,.29);
+  --palette-space-0: #070b12;
+  --palette-surface-0: #0b1119;
+  --palette-surface-raised: #101b26;
+  --palette-ink-primary: #e7edf0;
+  --palette-ink-muted: #aab9c3;
+  --palette-cyan-plasma: #82e5dd;
+  --palette-gold-primary: #d2b47d;
+  --palette-line-base: rgba(171, 190, 199, .24);
 
-  /* Backwards compatible CSS API used throughout existing Astro pages. */
-  --bg:var(--reading-bg);
-  --surface:var(--reading-surface);
-  --ink:var(--reading-ink);
-  --muted:var(--reading-muted);
-  --cyan:var(--reading-cyan);
-  --gold:var(--reading-gold);
-  --line:var(--reading-line);
+  --bg: var(--palette-space-0);
+  --surface: var(--palette-surface-0);
+  --raised: var(--palette-surface-raised);
+  --ink: var(--palette-ink-primary);
+  --muted: var(--palette-ink-muted);
+  --cyan: var(--palette-cyan-plasma);
+  --gold: var(--palette-gold-primary);
+  --line: var(--palette-line-base);
+  --line-strong: rgba(171, 190, 199, .42);
+  --gold-rgb: 210 180 125;
+  --cyan-rgb: 130 229 221;
+  --gold-dim: #bda67e;
+  --line-gold: rgb(var(--gold-rgb) / .25);
+  --line-gold-strong: rgb(var(--gold-rgb) / .45);
+  --ink-soft: #d0dce1;
+  --world-night: #070b12;
 
-  /* World layer shared by the library, reading pages and the observatory preview.
-     One gold, expressed as rgb channels so hairlines and washes stay the same hue. */
-  --gold-rgb:217 181 121;
-  --gold-dim:#bfa679;
-  --line-gold:rgb(var(--gold-rgb) / .30);
-  --line-gold-strong:rgb(var(--gold-rgb) / .50);
-  --ink-soft:#e8e2d9;
-  --world-night:#060a11;
-  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-  font-synthesis:none;
+  /* Motion and page stages read the exact same colors as the page shell. */
+  --field-bg: var(--bg);
+  --field-cyan: var(--cyan);
+  --field-gold: var(--gold);
+
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --font-technical: Georgia, "Times New Roman", serif;
+  --measure: 68ch;
+  --header-height: 76px;
+  --focus-ring: 3px solid var(--cyan);
+  --page-gutter: clamp(1rem, 3.6vw, 4.5rem);
+
+  font-family: var(--font-body);
+  font-synthesis: none;
 }

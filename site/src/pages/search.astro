@@ -1,33 +1,49 @@
 ---
 import Base from '../layouts/Base.astro';
-import {allDocs,domains,displayDomain} from '../lib/catalog.mjs';
+import {allDocs,domains,displayDomain,BASE} from '../lib/catalog.mjs';
 import {topicsFor,tagsFor} from '../lib/research-metadata.mjs';
+import '../styles/liminal-discovery.css';
 const docs=allDocs(),topics=topicsFor(docs),tags=tagsFor(docs);
 ---
 <Base title="全文搜尋｜研究觀測所" artDirection="search">
-  <section class="search-page">
-    <p class="eyebrow">RESEARCH / DISCOVERY</p>
-    <h1>搜尋整座研究館。</h1>
-    <p>公開閱讀頁面搜尋優先顯示已編輯技術正文。若要查找保留的歷史 Markdown（包含過去的 PR、方案及未驗證主張），請切換至「歷史原始研究」；兩種結果不會混為一談。</p>
-    <form id="search-form" role="search" autocomplete="off">
-      <fieldset class="search-scope"><legend>搜尋範圍</legend><label><input type="radio" name="search-scope" value="public" checked/> 公開閱讀頁面</label><label><input type="radio" name="search-scope" value="original"/> 歷史原始研究（全文；未重新查證）</label></fieldset>
-      <label for="search-term">研究關鍵字</label>
-      <div class="search-controls"><input id="search-term" type="search" placeholder="例如：WebGPU、Agent、海洋、效能……"/><button type="submit">搜尋</button></div>
-      <div class="search-facet-grid">
-        <label for="domain-filter">研究領域<select id="domain-filter"><option value="">全部領域</option>{domains().map(d=><option value={d}>{displayDomain(d)}</option>)}</select></label>
-        <label for="topic-filter">細分主題<select id="topic-filter"><option value="">全部主題</option>{topics.map(t=><option value={t}>{t}</option>)}</select></label>
-        <label for="tag-filter">技術標籤<select id="tag-filter"><option value="">全部技術</option>{tags.map(t=><option value={t}>{t}</option>)}</select></label>
+  <section class="search-page liminal-discovery liminal-search-page" data-scene="archive">
+    <header class="liminal-search-head">
+      <p class="eyebrow liminal-kicker"><span class="liminal-dot" aria-hidden="true"></span> RESEARCH DISCOVERY / FULL-TEXT INDEX</p>
+      <h1>每個問題，<br/><em>都有一條線索。</em></h1>
+      <p>搜尋公開研究的技術正文、具體案例與來源。你也可以查看保留的歷史原始 Markdown；兩種資料具有不同的核查狀態，不會混在一起。</p>
+      <div class="liminal-search-scan" aria-hidden="true"><span>QUERY THE UNKNOWN</span><span>01 — {String(docs.length).padStart(3,'0')}</span></div>
+    </header>
+    <div class="liminal-search-workspace">
+      <div class="liminal-search-form-column">
+        <p class="liminal-side-label">01 / DEFINE YOUR SEARCH</p>
+        <form id="search-form" role="search" autocomplete="off">
+          <fieldset class="search-scope"><legend>選擇資料範圍</legend>
+            <label><input type="radio" name="search-scope" value="public" checked/><span><strong>公開閱讀頁面</strong><small>經整理的閱讀正文；適合從這裡開始</small></span></label>
+            <label><input type="radio" name="search-scope" value="original"/><span><strong>歷史原始研究</strong><small>原始 Markdown 全文，包含未重新查證的歷史內容</small></span></label>
+          </fieldset>
+          <label class="liminal-search-label" for="search-term">你正在尋找什麼？</label>
+          <div class="search-controls"><input id="search-term" type="search" placeholder="WebGPU、Agent、海洋、效能…" aria-describedby="search-term-hint"/><button type="submit">搜尋 <span aria-hidden="true">↗</span></button></div>
+          <p id="search-term-hint" class="liminal-filter-note">可以只選擇下方分類，再按搜尋。</p>
+          <div class="search-facet-grid">
+            <label for="domain-filter">領域<select id="domain-filter"><option value="">全部領域</option>{domains().map(d=><option value={d}>{displayDomain(d)}</option>)}</select></label>
+            <label for="topic-filter">主題<select id="topic-filter"><option value="">全部主題</option>{topics.map(t=><option value={t}>{t}</option>)}</select></label>
+            <label for="tag-filter">標籤<select id="tag-filter"><option value="">全部技術</option>{tags.map(t=><option value={t}>{t}</option>)}</select></label>
+          </div>
+        </form>
+        <p class="search-shortcut">想瀏覽全部 {docs.length} 篇？<a href={BASE + 'library/'}>研究典藏索引 <span aria-hidden="true">↗</span></a></p>
       </div>
-    </form>
-    <p class="search-shortcut">不知道關鍵字？也可以直接選分類後按搜尋，或前往 <a href="/Research-/v3/library/">研究典藏索引</a>。</p>
-    <div id="search-feedback" role="status" aria-live="polite"></div>
-    <ol id="search-results" class="document-list research-search-results" aria-label="搜尋結果"></ol>
-    <button id="search-load-more" class="search-more" type="button" hidden>載入更多研究</button>
-    <section id="search-fallback">
-      <h2>所有研究文件</h2>
-      <p class="muted">全文搜尋無法使用，或停用了 JavaScript 時，仍可透過下方連結打開完整文章。</p>
-      <ol class="document-list">{docs.map(d=><li><a href={d.href}><span class="doc-row-copy"><strong>{d.publicTitle}</strong><small>{displayDomain(d.group)} · {d.topic}</small></span></a></li>)}</ol>
-    </section>
+      <section class="liminal-search-results-column" aria-label="全文搜尋結果">
+        <div class="liminal-results-heading"><span>02 / RESULTS</span><span>RESEARCH SIGNALS</span></div>
+        <div id="search-feedback" role="status" aria-live="polite"></div>
+        <ol id="search-results" class="document-list research-search-results" aria-label="搜尋結果"></ol>
+        <button id="search-load-more" class="search-more" type="button" hidden>載入更多研究 ↓</button>
+        <section id="search-fallback">
+          <h2>所有研究文件</h2>
+          <p class="muted">全文搜尋無法使用，或停用了 JavaScript 時，仍可透過下方連結閱讀完整文章。</p>
+          <ol class="document-list">{docs.map(d=><li><a href={d.href}><span class="doc-row-copy"><strong>{d.publicTitle}</strong><small>{displayDomain(d.group)} · {d.topic}</small></span><span aria-hidden="true">↗</span></a></li>)}</ol>
+        </section>
+      </section>
+    </div>
   </section>
   <script>
     import {bootSearch} from '../experience/search/controller.js';
@@ -38,10 +54,4 @@ const docs=allDocs(),topics=topicsFor(docs),tags=tagsFor(docs);
       fetchOriginalIndex:()=>fetch(base+'original-search-index.json')
     });
   </script>
-  <style>
-    .search-scope{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1.25rem;border:1px solid var(--line);padding:.8rem 1rem;margin:0 0 1rem;border-radius:.65rem}
-    .search-scope legend{padding:0 .4rem;color:var(--ink);font-weight:600}
-    .search-scope label{display:inline-flex;gap:.5rem;align-items:center;line-height:1.6;cursor:pointer}
-    .search-scope input{accent-color:var(--gold);width:1.05rem;height:1.05rem}
-  </style>
 </Base>

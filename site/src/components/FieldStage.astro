@@ -1,0 +1,64 @@
+---
+import '../styles/field.css';
+
+interface Props {
+  mode?: 'home' | 'archive' | 'reading';
+}
+
+const { mode = 'home' } = Astro.props;
+---
+<!-- A decorative, entirely non-interactive layer. SVG works without JavaScript. -->
+<div class="liminal-field" data-liminal-field data-field-mode={mode} aria-hidden="true">
+  <div class="liminal-field__atmosphere"></div>
+  <svg class="liminal-field__fallback" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+    <defs>
+      <linearGradient id="field-thread-cyan" x1="12%" y1="18%" x2="84%" y2="63%">
+        <stop offset="0" stop-color="#153744" stop-opacity="0" />
+        <stop offset=".43" stop-color="#367b90" stop-opacity=".44" />
+        <stop offset=".7" stop-color="#a6f2f2" stop-opacity=".9" />
+        <stop offset="1" stop-color="#164558" stop-opacity=".12" />
+      </linearGradient>
+      <linearGradient id="field-thread-gold" x1="16%" y1="80%" x2="84%" y2="34%">
+        <stop offset="0" stop-color="#89603c" stop-opacity="0" />
+        <stop offset=".58" stop-color="#caa371" stop-opacity=".42" />
+        <stop offset=".83" stop-color="#f4d7a2" stop-opacity=".72" />
+        <stop offset="1" stop-color="#ac7b50" stop-opacity=".08" />
+      </linearGradient>
+      <filter id="field-soft-flare" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="10" />
+      </filter>
+    </defs>
+    <g class="liminal-field__halo" fill="none" stroke="#5fcbd6" stroke-width="7" opacity=".15" filter="url(#field-soft-flare)">
+      <path d="M 564 -170 C 710 38 932 286 1235 294 C 1430 305 1480 120 1820 88" />
+      <path d="M -160 406 C 285 373 600 622 837 477 C 1087 304 1319 500 1800 300" />
+      <path d="M 54 1113 C 390 854 747 710 841 484 C 965 248 1350 648 1860 745" />
+    </g>
+    <g class="liminal-field__threads" fill="none" stroke="url(#field-thread-cyan)" stroke-width=".85">
+      <path d="M 500 -180 C 618 70 947 330 1224 292 C 1460 254 1486 72 1840 54" />
+      <path d="M 540 -180 C 680 70 970 335 1230 296 C 1430 301 1490 123 1840 105" />
+      <path d="M 580 -180 C 733 60 996 345 1236 299 C 1400 345 1504 178 1840 158" />
+      <path d="M 620 -180 C 785 60 1018 354 1242 304 C 1370 390 1521 234 1840 213" />
+      <path d="M 660 -180 C 837 65 1035 370 1248 310 C 1360 430 1540 292 1840 270" />
+      <path d="M -170 272 C 255 355 545 616 826 470 C 1140 310 1340 418 1810 197" />
+      <path d="M -170 312 C 258 384 575 631 831 476 C 1110 358 1329 461 1810 246" />
+      <path d="M -170 352 C 266 411 600 641 836 482 C 1080 405 1327 505 1810 295" />
+      <path d="M -170 392 C 278 444 623 649 843 487 C 1045 455 1316 555 1810 345" />
+      <path d="M 2 1130 C 382 903 734 720 834 482 C 932 306 1390 633 1830 622" />
+      <path d="M 54 1130 C 440 950 756 731 839 488 C 893 356 1420 675 1830 686" />
+      <path d="M 108 1130 C 502 987 783 734 847 494 C 865 422 1450 729 1830 751" />
+      <path d="M 160 1130 C 561 1014 810 754 853 502 C 856 480 1460 782 1830 815" />
+    </g>
+    <g fill="none" stroke="url(#field-thread-gold)" stroke-width="1.1" opacity=".7">
+      <path d="M 631 -180 C 801 74 1001 349 1239 300 C 1381 391 1516 207 1830 187" />
+      <path d="M -180 372 C 290 428 619 656 841 482 C 1084 423 1324 518 1820 336" />
+      <path d="M 119 1120 C 505 983 795 749 844 492 C 870 424 1443 728 1830 732" />
+    </g>
+  </svg>
+  <canvas class="liminal-field__canvas" data-liminal-canvas width="1" height="1" aria-hidden="true"></canvas>
+  <div class="liminal-field__veil"></div>
+</div>
+
+<script>
+  import { bootLiminalFields } from '../experience/field/scene.js';
+  bootLiminalFields();
+</script>

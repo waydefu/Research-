@@ -187,3 +187,47 @@ body,body.atlas-body{margin:0;background:var(--atlas-bg);color:var(--atlas-text)
    including Astro's document-level preview and no-JS rendering. */
 html,body{background-color:#0b0e17;color:#eee5d6}
 body.atlas-body{background-color:#0b0e17;color:#eee5d6}
+
+/* Shared information architecture for the independent historical Atlas pages.
+   Native details keeps all case studies accessible without JavaScript. */
+.atlas-body .atlas-header{min-height:78px;background:#070b12;border-color:rgba(171,190,199,.24);gap:clamp(.5rem,1.5vw,2rem);padding:1rem clamp(1rem,4vw,5rem);flex-wrap:nowrap}
+.atlas-body .atlas-brand{gap:.65rem;flex:0 0 auto}
+.atlas-body .atlas-brand-symbol{color:#82e5dd;font-size:2rem}
+.atlas-body .atlas-brand strong{color:#e7edf0;font-family:system-ui,sans-serif;font-size:.93rem;letter-spacing:.16em}
+.atlas-body .atlas-brand small{color:#aab9c3;font-size:.55rem;letter-spacing:.2em}
+.atlas-primary-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(.2rem,.75vw,.9rem);margin-left:auto}
+.atlas-primary-nav>a{display:inline-flex;align-items:center;min-height:44px;padding:.6rem clamp(.45rem,.75vw,.75rem);white-space:nowrap;color:#aab9c3;font-size:.81rem;letter-spacing:.025em}
+.atlas-primary-nav>a:hover,.atlas-primary-nav>a[aria-current=page]{color:#82e5dd}
+.atlas-mobile-explore{display:none}
+.atlas-study-menu{position:relative;flex:0 0 auto}
+.atlas-study-menu>summary{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;list-style:none;min-height:44px;padding:.5rem .85rem;border:1px solid rgba(171,190,199,.35);color:#e7edf0;font-size:.79rem;white-space:nowrap}
+.atlas-study-menu>summary::after{content:"+";font-size:1.15rem;line-height:1;color:#82e5dd}
+.atlas-study-menu[open]>summary{border-color:#82e5dd;color:#82e5dd}
+.atlas-study-menu[open]>summary::after{content:"−"}
+.atlas-study-menu>summary::-webkit-details-marker{display:none}
+.atlas-body .atlas-study-menu>.atlas-nav{position:absolute;top:calc(100% + .8rem);right:0;z-index:30;display:flex;flex-direction:column;align-items:stretch;gap:0;width:min(19rem,calc(100vw - 2rem));padding:.55rem 1rem;background:#101b26;border:1px solid rgba(171,190,199,.45);box-shadow:0 18px 45px rgba(0,0,0,.5)}
+.atlas-study-menu>.atlas-nav a{min-height:44px;display:flex;align-items:center;border-bottom:1px solid rgba(171,190,199,.2);font-size:.87rem;color:#e7edf0}
+.atlas-study-menu>.atlas-nav a:last-child{border-bottom:0}
+.atlas-study-menu>.atlas-nav a:hover{color:#82e5dd}
+.atlas-body .atlas-footer{background:#070b12;border-color:rgba(171,190,199,.24);color:#aab9c3}
+.atlas-body .atlas-footer a{color:#82e5dd!important}
+@media(max-width:1040px){
+  .atlas-primary-nav{gap:0}
+  .atlas-primary-nav>a{font-size:.75rem;padding-inline:.38rem}
+  .atlas-body .atlas-header{gap:.8rem}
+}
+@media(max-width:850px){
+  .atlas-primary-nav{display:none}
+  .atlas-body .atlas-header{min-height:70px;flex-wrap:nowrap}
+  .atlas-mobile-explore{display:inline-flex;align-items:center;min-height:44px;padding:.5rem .7rem;border:1px solid rgba(171,190,199,.35);font-size:.82rem;margin-left:auto}
+  .atlas-mobile-explore:hover{border-color:#82e5dd;color:#82e5dd}
+}
+@media(max-width:410px){
+  .atlas-body .atlas-header{padding-inline:.8rem;gap:.45rem}
+  .atlas-body .atlas-brand{gap:.35rem}
+  .atlas-body .atlas-brand-symbol{font-size:1.7rem}
+  .atlas-body .atlas-brand strong{font-size:.73rem;letter-spacing:.1em}
+  .atlas-body .atlas-brand small{font-size:.44rem;letter-spacing:.12em}
+  .atlas-mobile-explore{font-size:.77rem;padding-inline:.55rem}
+  .atlas-study-menu>summary{font-size:.76rem;padding-inline:.55rem;gap:.35rem}
+}

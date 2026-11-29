@@ -4,94 +4,122 @@ import {allDocs,BASE,domains,domainDocs,displayDomain} from '../../lib/catalog.m
 import {topicsFor,tagsFor} from '../../lib/research-metadata.mjs';
 import {exhibitFor,topicFor} from '../../lib/exhibit-info.mjs';
 import {visualForDoc} from '../../lib/research-visuals.mjs';
-import '../../styles/library-world.css';
+import '../../styles/liminal-discovery.css';
 const docs=allDocs();
 const topics=topicsFor(docs),tags=tagsFor(docs);
 const counts=new Map(topics.map(topic=>[topic,docs.filter(d=>d.topic===topic).length]));
 ---
 <Base title="研究典藏｜主題與分類" artDirection="library">
-  <section class="intro archive-intro">
-    <p class="eyebrow">THE OBSERVATORY / RESEARCH LIBRARY</p>
-    <h1>想了解一項技術？<br/><em>從這裡找到答案。</em></h1>
-    <p class="intro-sub">不用先懂程式也能開始。先選你想了解的問題，再看具體用途、相關案例與完整研究；想深入時也能查原作者和技術細節。</p>
-    <div class="intro-actions">
-      <a class="primary-link" href={BASE + 'search/'}>全文搜尋所有研究 <span aria-hidden="true">↗</span></a>
-      <a href="#all-research">依細分類尋找 ↓</a>
-    </div>
-    <div class="index-stat"><strong>{docs.length}</strong><span>份完整研究；加入 Markdown 即更新索引</span></div>
-  </section>
-  <section class="library" id="library">
-    <header class="section-heading">
-      <p class="eyebrow">01 / AREAS</p>
-      <h2>先看你想學什麼</h2>
-      <p>每個入口都說明研究的用途。先找與生活、工作或興趣最接近的方向。</p>
-    </header>
-    <ol class="domain-list exhibit-list">
-      {domains().map((domain,i)=>{const exhibit=exhibitFor(domain);return <li><a href={BASE + 'domains/' + encodeURIComponent(domain) + '/'}>
-        <span class="domain-scene"><img src={exhibit.image} alt="" loading="lazy" width="720" height="480"/></span>
-        <span class="domain-summary"><strong>{exhibit.name}</strong><span>{exhibit.what}</span><small>{exhibit.use}</small></span>
-        <span class="domain-count">{domainDocs(domain).length} 篇</span>
-        <span class="domain-arrow" aria-hidden="true">↗</span>
-      </a></li>})}
-    </ol>
-  </section>
-  <section class="library library-topics">
-    <header class="section-heading"><p class="eyebrow">02 / TOPICS</p><h2>細分主題</h2>
-      <p>選好方向後，再看更具體的問題：例如網站怎麼顯示 3D、AI 怎麼使用工具，或資料怎麼被搜尋。</p>
-    </header>
-    <div class="topic-index" aria-label="細分主題與研究清單">
-      {topics.map(t=>(
-        <details class="topic-exhibit" data-topic={t}>
-          <summary>
-            <span class="topic-preview"><img src={topicFor(t).image} alt="" loading="lazy" width="720" height="480"/></span>
-            <span class="topic-info"><strong>{t}</strong><small>{topicFor(t).why}</small></span>
-            <span class="topic-count">{counts.get(t)} 篇</span>
-            <span class="topic-expand" aria-hidden="true">＋</span>
-          </summary>
-          <ol class="topic-articles">
-            {docs.filter(d=>d.topic===t).map(d=>(
-              <li><a href={d.href}><strong>{d.publicTitle}</strong><span>{d.summary}</span><small>閱讀完整研究 ↗</small></a></li>
-            ))}
-          </ol>
-        </details>
-      ))}
-    </div>
-  </section>
-  <section class="recent archive-index" id="all-research">
-    <div class="section-heading"><p class="eyebrow">03 / INDEX</p><h2>逐篇探索研究</h2>
-      <p>想找特定內容？輸入一般詞語，例如「海洋動畫」「AI 自動工作」「網站速度」，再依主題縮小結果。</p></div>
-    <form id="library-filters" role="search" class="library-filters" autocomplete="off">
-      <label>搜尋標題或導讀<input id="library-keyword" type="search" placeholder="例如：海洋、GPU、Agent、索引"/></label>
-      <label>研究領域<select id="library-domain"><option value="">全部領域</option>{domains().map(d=><option value={d}>{displayDomain(d)}</option>)}</select></label>
-      <label>細分主題<select id="library-topic"><option value="">全部主題</option>{topics.map(t=><option value={t}>{t}（{counts.get(t)}）</option>)}</select></label>
-      <label>技術標籤<select id="library-tag"><option value="">全部技術</option>{tags.map(t=><option value={t}>{t}</option>)}</select></label>
-      <button id="library-clear" type="reset" class="filter-reset">清除篩選</button>
-    </form>
-    <p id="library-result-count" role="status" aria-live="polite">顯示 {docs.length} 份研究</p>
-    <ol class="document-list research-results" id="library-results">
-      {docs.map((d,i)=><li data-domain={d.group} data-topic={d.topic} data-tags={d.tags.join('|')} data-search={(d.publicTitle+' '+d.title+' '+d.summary+' '+d.tags.join(' ')).toLocaleLowerCase('zh-Hant')}>
-        <a href={d.href}>
-          <span class="research-item-visual"><img src={visualForDoc(d).src||topicFor(d.topic).image} alt="" loading="lazy" width="720" height="480" decoding="async"/></span>
-          <span class="research-item-main">
-            <strong>{d.publicTitle}</strong><span>{d.summary}</span>
-            <small>{displayDomain(d.group)} <span aria-hidden="true">·</span> {d.topic} <span aria-hidden="true">·</span> {d.kind}</small>
-          </span>
-          <span class="research-item-arrow" aria-hidden="true">↗</span>
-        </a>
-      </li>)}
-    </ol>
-    <p id="library-empty" hidden>目前沒有相符的研究。試著移除一個條件或改用全文搜尋。</p>
-  </section>
+  <div class="liminal-discovery liminal-catalog" data-scene="archive">
+    <section class="intro archive-intro liminal-discovery-head">
+      <div class="liminal-head-copy">
+        <p class="eyebrow liminal-kicker"><span class="liminal-dot" aria-hidden="true"></span> RESEARCH LIBRARY <span aria-hidden="true">/</span> 001—{String(docs.length).padStart(3,'0')}</p>
+        <h1>想了解一項技術？<br/><em>從一個好問題開始。</em></h1>
+        <p class="intro-sub">{docs.length} 份研究，{domains().length} 個領域。從一句問題、一項技術或一個實際案例進入，順著來源讀到方法與證據。</p>
+        <div class="intro-actions liminal-head-actions">
+          <a class="primary-link liminal-action-primary" href="#all-research">開始探索研究 <span aria-hidden="true">↓</span></a>
+          <a class="liminal-text-link" href={BASE + 'search/'}>使用全文搜尋 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="liminal-head-aside" aria-label="典藏簡介">
+        <span class="liminal-orbit" aria-hidden="true"></span>
+        <span class="liminal-head-figure">{docs.length}<span>RESEARCH NOTES</span></span>
+        <p>全部資料可閱讀。可追溯來源不等於所有外部主張皆已完成查核。</p>
+      </div>
+      <a href="#all-research" class="liminal-scroll-cue">SCROLL TO INDEX <span aria-hidden="true">↓</span></a>
+    </section>
+
+    <section class="recent archive-index liminal-section liminal-index" id="all-research" aria-labelledby="archive-title">
+      <header class="section-heading liminal-section-heading">
+        <div class="liminal-section-label"><span>01 / DISCOVER</span><span>YOUR POINT OF ENTRY</span></div>
+        <div><h2 id="archive-title">從問題找到研究。</h2><p>輸入標題或導讀中的關鍵字，或依領域、主題、技術逐步收窄。需要搜尋文章內文？<a href={BASE + 'search/'}>前往全文搜尋 <span aria-hidden="true">↗</span></a></p></div>
+      </header>
+      <form id="library-filters" role="search" class="library-filters liminal-filter-panel" autocomplete="off">
+        <label class="liminal-filter-keyword">快速尋找研究<input id="library-keyword" type="search" placeholder="試試：Arctic Waters、Agent、GPU、效能…" aria-describedby="library-filter-help"/></label>
+        <label>研究領域<select id="library-domain"><option value="">全部領域</option>{domains().map(d=><option value={d}>{displayDomain(d)}</option>)}</select></label>
+        <label>細分主題<select id="library-topic"><option value="">全部主題</option>{topics.map(t=><option value={t}>{t}（{counts.get(t)}）</option>)}</select></label>
+        <label>技術標籤<select id="library-tag"><option value="">全部技術</option>{tags.map(t=><option value={t}>{t}</option>)}</select></label>
+        <button id="library-clear" type="reset" class="filter-reset liminal-filter-clear">清除篩選 <span aria-hidden="true">↺</span></button>
+        <small id="library-filter-help" class="liminal-filter-note">此處搜尋標題與導讀；篩選會同步網址，複製連結即可分享結果。</small>
+      </form>
+      <div class="liminal-results-heading"><p id="library-result-count" role="status" aria-live="polite">顯示 {docs.length} 份研究</p><span>ARCHIVE / INDEX</span></div>
+      <ol class="document-list research-results" id="library-results">
+        {docs.map((d,i)=><li data-domain={d.group} data-topic={d.topic} data-tags={d.tags.join('|')} data-search={(d.publicTitle+' '+d.title+' '+d.summary+' '+d.tags.join(' ')).toLocaleLowerCase('zh-Hant')}>
+          <a href={d.href}>
+            <span class="liminal-row-num" aria-hidden="true">{String(i+1).padStart(3,'0')}</span>
+            <span class="research-item-visual"><img src={visualForDoc(d).src||topicFor(d.topic).image} alt="" loading="lazy" width="720" height="480" decoding="async"/></span>
+            <span class="research-item-main">
+              <small class="liminal-row-meta">{displayDomain(d.group)} <span aria-hidden="true">/</span> {d.topic}</small>
+              <strong>{d.publicTitle}</strong><span class="liminal-row-summary">{d.summary}</span>
+              <small class="liminal-row-kind">{d.kind} · 閱讀研究與來源</small>
+            </span>
+            <span class="research-item-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>)}
+      </ol>
+      <p id="library-empty" hidden>目前沒有相符的研究。試著移除一個條件，或改用<a href={BASE + 'search/'}>全文搜尋</a>。</p>
+    </section>
+
+    <section class="library liminal-section liminal-domains" id="library" aria-labelledby="domain-title">
+      <header class="section-heading liminal-section-heading">
+        <div class="liminal-section-label"><span>02 / FIELDS</span><span>{domains().length} AREAS OF INQUIRY</span></div>
+        <div><h2 id="domain-title">沿著領域，走得更深。</h2><p>每個入口都從研究的用途出發；選擇你熟悉的世界，或走進一個從未探索的方向。</p></div>
+      </header>
+      <ol class="domain-list exhibit-list">
+        {domains().map((domain,i)=>{const exhibit=exhibitFor(domain);return <li><a href={BASE + 'domains/' + encodeURIComponent(domain) + '/'}>
+          <span class="liminal-domain-num" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
+          <span class="domain-scene"><img src={exhibit.image} alt="" loading="lazy" width="720" height="480"/></span>
+          <span class="domain-summary"><strong>{exhibit.name}</strong><span>{exhibit.what}</span><small>{exhibit.use}</small></span>
+          <span class="domain-count">{domainDocs(domain).length} 篇</span>
+          <span class="domain-arrow" aria-hidden="true">↗</span>
+        </a></li>})}
+      </ol>
+    </section>
+
+    <section class="library library-topics liminal-section liminal-topics" aria-labelledby="topic-title">
+      <header class="section-heading liminal-section-heading">
+        <div class="liminal-section-label"><span>03 / THREADS</span><span>{topics.length} RESEARCH TOPICS</span></div>
+        <div><h2 id="topic-title">循著更細的線索。</h2><p>展開主題即可看到文章，所有列表都能在不執行 JavaScript 時使用。</p></div>
+      </header>
+      <div class="topic-index" aria-label="細分主題與研究清單">
+        {topics.map((t,i)=>(
+          <details class="topic-exhibit" data-topic={t}>
+            <summary>
+              <span class="liminal-topic-num" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
+              <span class="topic-preview"><img src={topicFor(t).image} alt="" loading="lazy" width="720" height="480"/></span>
+              <span class="topic-info"><strong>{t}</strong><small>{topicFor(t).why}</small></span>
+              <span class="topic-count">{counts.get(t)} 篇</span>
+              <span class="topic-expand" aria-hidden="true">＋</span>
+            </summary>
+            <ol class="topic-articles">
+              {docs.filter(d=>d.topic===t).map(d=>(
+                <li><a href={d.href}><strong>{d.publicTitle}</strong><span>{d.summary}</span><small>閱讀完整研究 ↗</small></a></li>
+              ))}
+            </ol>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
   <script is:inline>
     const form=document.getElementById('library-filters');
     const keyword=document.getElementById('library-keyword');
     const domain=document.getElementById('library-domain');
     const topic=document.getElementById('library-topic');
     const tag=document.getElementById('library-tag');
+    const fields=[['q',keyword],['domain',domain],['topic',topic],['tag',tag]];
     const entries=[...document.querySelectorAll('#library-results li')];
     const count=document.getElementById('library-result-count');
     const empty=document.getElementById('library-empty');
-    const update=()=>{
+    const syncUrl=()=>{
+      const url=new URL(location.href);
+      for(const [key,element] of fields) {
+        if(element.value.trim())url.searchParams.set(key,element.value.trim());
+        else url.searchParams.delete(key);
+      }
+      history.replaceState({...history.state},'',url);
+    };
+    const update=(sync=false)=>{
       const q=keyword.value.trim().toLocaleLowerCase('zh-Hant');
       let visible=0;
       for(const el of entries){
@@ -103,13 +131,21 @@ const counts=new Map(topics.map(topic=>[topic,docs.filter(d=>d.topic===topic).le
       }
       count.textContent='顯示 '+visible+' / '+entries.length+' 份研究';
       empty.hidden=visible!==0;
+      if(sync)syncUrl();
     };
-    form.addEventListener('input',update);
-    form.addEventListener('change',update);
-    form.addEventListener('reset',()=>requestAnimationFrame(update));
-    const params=new URLSearchParams(location.search);
-    if(params.has('topic')&&[...topic.options].some(o=>o.value===params.get('topic'))) topic.value=params.get('topic');
-    if(params.has('q'))keyword.value=params.get('q');
-    update();
+    const readUrl=()=>{
+      const params=new URLSearchParams(location.search);
+      for(const [key,element] of fields){
+        const value=params.get(key)||'';
+        element.value=element.tagName==='SELECT'&&![...element.options].some(option=>option.value===value)?'':value;
+      }
+      update();
+    };
+    form.addEventListener('submit',event=>{event.preventDefault();update(true);});
+    form.addEventListener('input',()=>update(true));
+    form.addEventListener('change',()=>update(true));
+    form.addEventListener('reset',()=>requestAnimationFrame(()=>update(true)));
+    window.addEventListener('popstate',readUrl);
+    readUrl();
   </script>
 </Base>

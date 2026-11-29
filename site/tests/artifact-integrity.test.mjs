@@ -6,7 +6,7 @@ import {join,dirname} from 'node:path';
 import {collectLinkedAssets,prepareOutput,archivedOriginalIndex} from '../scripts/preflight.mjs';
 import {localizeArchiveDisplay} from '../scripts/localize-public-display.mjs';
 import {verifyOriginalArchive,verifyResearchGraph} from '../scripts/postbuild-verify.mjs';
-import {canonicalHome,legacyRedirect,installGeneratedOutputs} from '../scripts/unify-home.mjs';
+import {canonicalHome,legacyRedirect,v3HomeRedirect,installGeneratedOutputs} from '../scripts/unify-home.mjs';
 import {verifyPagesRoot} from '../scripts/verify-pages-bundle.mjs';
 
 const fixture=t=>{
@@ -20,6 +20,7 @@ const write=(path,text)=>{
   mkdirSync(dirname(path),{recursive:true});
   writeFileSync(path,text,'utf8');
 };
+const withAstroCss=html=>html.replace('</head>','<link rel="stylesheet" href="/Research-/v3/_astro/index.test.css"></head>');
 const doc={
   file:'research/sample.md',href:'/Research-/v3/research/sample/',title:'机器学习',
   publicTitle:'机器学习实践',group:'example',topic:'Example',tags:['AI'],
@@ -145,12 +146,12 @@ test('document graph gate rejects same-count wrong or duplicate nodes and wrong 
 test('Pages root gate rejects unplanned files and changed root/redirect content',t=>{
   const {root}=fixture(t);
   const source=join(root,'dist'),publish=join(root,'pages-dist');
-  const original='<link rel="canonical" href="https://waydefu.github.io/Research-/"><h1>技術研究與實作知識庫</h1><div class="world-backdrop"><img src="./assets/world-desktop.webp"></div><a href="/Research-/v3/library/">研究館</a>';
-  write(join(source,'atlas/sanctum/index.html'),original);
+  const original=withAstroCss('<!doctype html><html lang="zh-Hant-TW"><head><link rel="canonical" href="https://waydefu.github.io/Research-/"><meta name="robots" content="index,follow"></head><body><main id="main" data-site-home><section id="home"><h1>探索研究資料庫</h1></section><section id="explore"><a href="/Research-/v3/library/">典藏</a><a href="/Research-/v3/search/">搜尋</a></section><section id="featured"><a href="/Research-/v3/research/sample/">實證研究</a></section><section id="method"><p>來源可追溯</p></section></main></body></html>');
+  write(join(source,'index.html'),original);
   write(join(publish,'index.html'),canonicalHome(original));
   write(join(publish,'.nojekyll'),'');
   write(join(publish,'v2/index.html'),legacyRedirect);
-  mkdirSync(join(publish,'v3'));
+  write(join(publish,'v3/index.html'),v3HomeRedirect);
   assert.doesNotThrow(()=>verifyPagesRoot(source,publish));
   write(join(publish,'extra.html'),'unexpected');
   assert.throws(()=>verifyPagesRoot(source,publish),/unexpected root artifacts/);
@@ -161,8 +162,27 @@ test('Pages root gate rejects unplanned files and changed root/redirect content'
   write(join(publish,'v2/index.html'),legacyRedirect+' ');
   assert.throws(()=>verifyPagesRoot(source,publish),/redirect differs/);
   write(join(publish,'v2/index.html'),legacyRedirect);
+  write(join(publish,'v3/index.html'),v3HomeRedirect.replace('noindex,follow','index,follow'));
+  assert.throws(()=>verifyPagesRoot(source,publish),/V3 redirect differs/);
+  write(join(publish,'v3/index.html'),v3HomeRedirect);
   rmSync(join(publish,'index.html'));
   write(join(root,'unrelated.html'),canonicalHome(original));
   symlinkSync(join(root,'unrelated.html'),join(publish,'index.html'));
   assert.throws(()=>verifyPagesRoot(source,publish),/unexpected root entry type/);
+});
+
+test('canonical Astro homepage requires source-backed entry routes and refuses redirects',()=>{
+  const healthy=withAstroCss('<!doctype html><html lang="zh-Hant-TW"><head><link rel="canonical" href="https://waydefu.github.io/Research-/"><meta name="robots" content="index,follow"></head><body><main id="main" data-site-home><section id="home"><h1>研究觀測所</h1></section><section id="explore"><a href="/Research-/v3/library/">典藏</a><a href="/Research-/v3/search/">搜尋</a></section><section id="featured"><a href="/Research-/v3/research/sample/">研究</a></section><section id="method">來源</section></main></body></html>');
+  assert.equal(canonicalHome(healthy),healthy,'Home packaging must not rewrite Astro assets or HTML');
+  const cases=[
+    [healthy.replace('content="index,follow"','content="noindex,follow"'),/indexing policy/],
+    [healthy.replace('<link rel="stylesheet" href="/Research-/v3/_astro/index.test.css">',''),/Astro asset pipeline/],
+    [healthy.replace('</body>','<img src="data:image/webp;base64,aGVsbG8="></body>'),/Unexpected embedded WebP/],
+    [healthy.replace('<main id="main" data-site-home>','<main id="main">'),/semantic main/],
+    [healthy.replace('<section id="featured">','<div id="featured">'),/section featured/],
+    [healthy.replace('href="/Research-/v3/search/"','href="/Research-/v2/"'),/route search/],
+    [healthy.replace('</head>','<meta http-equiv="refresh" content="0;url=/Research-/v3/"></head>'),/must not redirect/],
+    [healthy.replace('https://waydefu.github.io/Research-/','https://example.org/Research-/'),/URL missing/]
+  ];
+  for(const [html,reason] of cases)assert.throws(()=>canonicalHome(html),reason);
 });

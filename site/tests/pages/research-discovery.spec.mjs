@@ -16,6 +16,12 @@ test('library can narrow by domain, detailed topic, technology and keyword on mo
   for(const topic of await visible.evaluateAll(nodes=>nodes.map(n=>n.dataset.topic)))expect(topic).toBe('互動作品與設計案例');
   await page.locator('#library-keyword').fill('Arctic Waters');
   await expect(page.locator('#library-result-count')).toContainText('1 /');
+  const filteredUrl=page.url();
+  await page.locator('#library-keyword').press('Enter');
+  await expect(page.locator('#library-keyword')).toHaveValue('Arctic Waters');
+  await expect(page.locator('#library-topic')).toHaveValue('互動作品與設計案例');
+  await expect(page.locator('#library-result-count')).toContainText('1 /');
+  await expect(page).toHaveURL(filteredUrl);
   const horizontal=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
   expect(horizontal).toBeLessThanOrEqual(1);
   await page.locator('#library-clear').click();

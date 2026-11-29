@@ -4,27 +4,32 @@ const BASE=ROOT+'v3/';
 const ARTICLE=BASE+'research/2026-11-local-ai-inference/01-colibri-moe-streaming/';
 
 for(const width of [320,393,430]){
-  test('mobile home actions stay outside the reading glass and only one directory opener is visible at '+width+'px',async({page})=>{
+  test('mobile home keeps actions clear of decorative field and one native menu at '+width+'px',async({page})=>{
     await page.setViewportSize({width,height:852});
     await page.goto(ROOT);
-    const homeMenu=page.locator('#menuOpen'),duplicate=page.locator('#menuOpenDesktop');
+    const homeMenu=page.locator('.mobile-menu summary');
     await expect(homeMenu).toBeVisible();
-    await expect(duplicate).toBeHidden();
+    await expect(page.locator('.mobile-menu')).toHaveCount(1);
+    await expect(page.locator('.desktop-nav')).toBeHidden();
     const positions=await page.evaluate(()=>{
-      const rect=sel=>document.querySelector(sel)?.getBoundingClientRect();
-      const hero=rect('.hero'),actions=rect('.hero-actions'),glass=rect('.narrative-glass'),search=rect('.hero-discovery');
-      return {hero:hero?.bottom,actions:actions?.bottom,glass:glass?.top,search:search?.bottom,overflow:document.documentElement.scrollWidth-innerWidth};
+      const rect=sel=>document.querySelector(sel).getBoundingClientRect();
+      const action=rect('.lf-hero .lf-button--primary');
+      const search=rect('.lf-search-form input');
+      const menu=rect('.mobile-menu summary');
+      const field=document.querySelector('.liminal-field');
+      return {actionHeight:action.height,searchHeight:search.height,menuHeight:menu.height,
+        fieldPointer:getComputedStyle(field).pointerEvents,overflow:document.documentElement.scrollWidth-innerWidth};
     });
-    expect(positions.search).toBeLessThan(positions.actions);
-    await expect(page.locator('.mobile-discovery-nav')).toBeHidden();
-    await expect(page.locator('.hero-actions .outline-action')).toBeHidden();
-    // Transparent glass can overlap the final hero padding, but never actionable controls.
-    expect(positions.actions).toBeLessThanOrEqual(positions.glass+1);
+    expect(positions.actionHeight).toBeGreaterThanOrEqual(44);
+    expect(positions.searchHeight).toBeGreaterThanOrEqual(44);
+    expect(positions.menuHeight).toBeGreaterThanOrEqual(44);
+    expect(positions.fieldPointer).toBe('none');
     expect(positions.overflow).toBeLessThanOrEqual(1);
     await homeMenu.click();
-    await expect(page.locator('#menuOverlay')).toHaveClass(/open/);
-    await page.locator('#menuClose').click();
-    await expect(page.locator('#menuOverlay')).not.toHaveClass(/open/);
+    await expect(page.locator('.mobile-menu')).toHaveAttribute('open','');
+    await expect(page.locator('.mobile-menu__panel a')).toHaveCount(6);
+    await homeMenu.click();
+    await expect(page.locator('.mobile-menu')).not.toHaveAttribute('open','');
   });
 }
 test('topic disclosure lists every article in place without search or script',async({page})=>{

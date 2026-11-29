@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { domains, domainDocs, BASE } from '../../lib/catalog.mjs';
 import {exhibitFor,topicFor} from '../../lib/exhibit-info.mjs';
+import '../../styles/liminal-discovery.css';
 export function getStaticPaths() {
   return domains().map(domain => ({ params: { domain }, props: { domain } }));
 }
@@ -15,39 +16,49 @@ for(const item of docs){
 }
 ---
 <Base title={'研究領域｜' + exhibit.name} artDirection="domain">
-  <section class="domain-page exhibit-page">
-    <a class="back-link" href={BASE + 'library/'}>← 返回全部研究分類</a>
+  <section class="domain-page exhibit-page liminal-discovery liminal-domain-page" data-scene="archive">
+    <nav class="liminal-crumb" aria-label="階層導覽"><a href={BASE}>首頁</a><span aria-hidden="true">/</span><a class="back-link" href={BASE + 'library/'}>研究典藏</a><span aria-hidden="true">/</span><span aria-current="page">{exhibit.name}</span></nav>
     <div class="domain-introduction">
-      <img src={exhibit.image} alt="" width="720" height="480"/>
-      <div>
-        <p class="eyebrow">從一個問題開始</p>
+      <div class="liminal-domain-cover"><img src={exhibit.image} alt="" width="720" height="480"/></div>
+      <div class="liminal-domain-intro-copy">
+        <p class="eyebrow liminal-kicker">FIELD NOTES / RESEARCH AREA</p>
         <h1>{exhibit.name}</h1>
         <p class="domain-what">{exhibit.what}</p>
         <p class="domain-usage">{exhibit.use}</p>
-        <p class="domain-total">這裡收錄 {docs.length} 篇研究，以下依具體主題整理。</p>
+        <div class="liminal-domain-hero-bottom"><p class="domain-total">{docs.length} 篇研究 <span aria-hidden="true">/</span> {grouped.size} 個細分主題</p><a href="#domain-reading">閱讀本領域研究 ↓</a></div>
       </div>
     </div>
-    <nav class="domain-topic-nav" aria-label="本領域的主題">
-      {Array.from(grouped.keys()).map((topic,i)=><a href={'#subject-'+i}>{topic}</a>)}
-    </nav>
-    {Array.from(grouped,([topic,entries],i)=>(
-      <section class="domain-topic" id={'subject-'+i} aria-label={topic}>
-        <div class="domain-topic-intro">
-          <img src={topicFor(topic).image} alt="" loading="lazy" width="720" height="480"/>
-          <div>
-            <p class="eyebrow">具體研究主題</p>
-            <h2>{topic}</h2>
-            <p>{topicFor(topic).why}</p>
-            <small>這個主題共有 {entries.length} 篇研究</small>
-          </div>
-        </div>
-        <ol class="document-list">
-          {entries.map(d=><li><a href={d.href}>
-            <span class="doc-row-copy"><strong>{d.publicTitle}</strong><span>{d.summary}</span><small>{d.kind} · 查看完整研究與來源</small></span>
-            <span class="domain-arrow" aria-hidden="true">↗</span>
-          </a></li>)}
-        </ol>
-      </section>
-    ))}
+    <div class="liminal-domain-body" id="domain-reading">
+      <aside class="liminal-domain-aside">
+        <p class="liminal-side-label">IN THIS FIELD</p>
+        <nav class="domain-topic-nav" aria-label="本領域的主題">
+          {Array.from(grouped.keys()).map((topic,i)=><a href={'#subject-'+i}><span>{String(i+1).padStart(2,'0')}</span> {topic}</a>)}
+        </nav>
+        <a class="liminal-side-back" href={BASE + 'library/'}>← 返回全部研究典藏</a>
+      </aside>
+      <div class="liminal-domain-sections">
+        <header class="liminal-domain-list-head"><p>TOPICS <span aria-hidden="true">/</span> {String(grouped.size).padStart(2,'0')}</p><h2>這個領域，值得深入的問題。</h2></header>
+        {Array.from(grouped,([topic,entries],i)=>(
+          <section class="domain-topic" id={'subject-'+i} aria-label={topic}>
+            <div class="domain-topic-intro">
+              <img src={topicFor(topic).image} alt="" loading="lazy" width="720" height="480"/>
+              <div>
+                <p class="eyebrow">{String(i+1).padStart(2,'0')} / RESEARCH THREAD</p>
+                <h2>{topic}</h2>
+                <p>{topicFor(topic).why}</p>
+                <small>這個主題共有 {entries.length} 篇研究</small>
+              </div>
+            </div>
+            <ol class="document-list">
+              {entries.map((d,j)=><li><a href={d.href}>
+                <span class="liminal-domain-doc-num" aria-hidden="true">{String(j+1).padStart(2,'0')}</span>
+                <span class="doc-row-copy"><strong>{d.publicTitle}</strong><span>{d.summary}</span><small>{d.kind} · 查看完整研究與來源</small></span>
+                <span class="domain-arrow" aria-hidden="true">↗</span>
+              </a></li>)}
+            </ol>
+          </section>
+        ))}
+      </div>
+    </div>
   </section>
 </Base>

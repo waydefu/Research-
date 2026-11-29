@@ -36,10 +36,10 @@ export const REPO_NAVIGATION = Object.freeze([
     checks:['site/tests/pages/research-discovery.spec.mjs','site/tests/browser/p0.spec.mjs','site/tests/browser/search-reliability.spec.mjs','site/tests/search-controller.test.mjs','site/tests/pages/p1-mobile-clarity.spec.mjs']
   },
   {
-    id:'homepage',title:'單一 Sanctum 首頁與 Astro 發布',intent:'首頁視覺、跨頁連結、舊版入口轉址及單一 Pages 封裝',
+    id:'homepage',title:'Astro 原生首頁與單一 Pages 發布',intent:'Liminal Field 首頁、來源入口、跨頁連結、歷史入口轉址與 Pages 完整性',
     entry:'site/scripts/unify-home.mjs',
-    paths:['site/public/atlas/sanctum/index.html','site/scripts/unify-home.mjs','site/scripts/build-haloflux-integration.mjs','site/scripts/verify-pages-bundle.mjs'],
-    checks:['site/tests/pages/unified-home.spec.mjs','site/tests/pages/sanctum-fullpage.spec.mjs','site/tests/pages/haloflux-research-integration.spec.mjs']
+    paths:['site/src/pages/index.astro','site/src/layouts/Base.astro','site/src/components/FieldStage.astro','site/scripts/unify-home.mjs','site/scripts/build-haloflux-integration.mjs','site/scripts/verify-pages-bundle.mjs'],
+    checks:['site/tests/artifact-integrity.test.mjs','site/tests/pages/unified-home.spec.mjs','site/tests/pages/g0-lab-acceptance.spec.mjs','site/tests/pages/haloflux-research-integration.spec.mjs']
   },
   {
     id:'quality',title:'建置、回歸與來源 SHA',intent:'CI 失敗、Pagefind 缺頁、手機無 JS 閱讀',

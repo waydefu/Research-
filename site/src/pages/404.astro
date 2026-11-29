@@ -1,5 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import { BASE } from '../lib/catalog.mjs';
 ---
-<Base title="找不到文件"><div class="domain-page"><p class="eyebrow">404 / NOT FOUND</p><h1>這個訊號沒有對應文件。</h1><a class="primary-link" href={BASE}>返回研究觀測所</a></div></Base>
+<Base title="找不到文件" noIndex={true}>
+  <section class="site-not-found" aria-labelledby="notfound-title">
+    <p class="eyebrow">404 / SIGNAL NOT FOUND</p>
+    <h1 id="notfound-title">這個訊號，<br/>沒有對應的研究。</h1>
+    <p>連結可能已經改變，或這份文件尚未加入公開典藏。可以從研究索引重新尋找。</p>
+    <div class="site-not-found__actions">
+      <a class="primary-link" href="/Research-/v3/library/">進入研究典藏 <span aria-hidden="true">↗</span></a>
+      <a class="back-link" href="/Research-/">返回觀測所</a>
+    </div>
+  </section>
+</Base>

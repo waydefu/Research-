@@ -1,13 +1,14 @@
 import {test,expect} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 // G0 automated *lab* acceptance. The Chromium viewport/touch results are NOT
 // Android/iOS hardware validation, nor subjective visual signoff.
 const ROOT='/Research-/';
 const CASES=[
-  {name:'sanctum',path:ROOT,heading:/技術研究與實作知識庫/},
-  {name:'library',path:ROOT+'v3/library/',heading:/想了解一項技術/},
-  {name:'search',path:ROOT+'v3/search/',heading:/搜尋整座研究館/},
-  {name:'article',path:ROOT+'v3/research/2026-11-universal-web-engine/17-arctic-waters-threejs-creative-workflow/',heading:/Arctic Waters/}
+  {name:'home',path:ROOT,selector:'main#main[data-site-home] #home h1'},
+  {name:'library',path:ROOT+'v3/library/',selector:'#library-results li a'},
+  {name:'search',path:ROOT+'v3/search/',selector:'#search-form input[type="search"]'},
+  {name:'article',path:ROOT+'v3/research/2026-11-universal-web-engine/17-arctic-waters-threejs-creative-workflow/',selector:'article[data-pagefind-body] .provenance'}
 ];
 const sizes=[
   {width:320,height:720},
@@ -23,10 +24,27 @@ for(const size of sizes){
     await page.setViewportSize(size);
     for(const item of CASES){
       await page.goto(item.path);
-      await expect(page.getByRole('heading',{level:1,name:item.heading}).first()).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang','zh-Hant-TW');
+      await expect(page.getByRole('heading',{level:1})).toHaveCount(1);
+      await expect(page.getByRole('heading',{level:1})).toBeVisible();
+      await expect(page.locator(item.selector).first()).toBeVisible();
+      // The desktop navigation is intentionally excluded from the accessibility
+      // tree at mobile widths; assert the actual accessible disclosure instead.
+      await expect(page.locator('.global-header nav.desktop-nav[aria-label="主要導覽"]')).toHaveCount(1);
+      if(size.width<=900){
+        const menu=page.locator('.global-header details.mobile-menu');
+        await expect(menu.locator('summary')).toBeVisible();
+        await menu.locator('summary').click();
+        await expect(page.getByRole('navigation',{name:'手機主要導覽'})).toBeVisible();
+        await menu.locator('summary').click();
+        await expect(menu).not.toHaveAttribute('open');
+      }else{
+        await expect(page.getByRole('navigation',{name:'主要導覽'})).toBeVisible();
+      }
+      await expect(page.locator('a.skip[href="#main"]')).toHaveCount(1);
       const evidence=await page.evaluate(()=>{
         const root=document.documentElement,body=document.body;
-        const title=document.querySelector('h1'),header=document.querySelector('header');
+        const title=document.querySelector('h1'),header=document.querySelector('.global-header');
         const overflow=root.scrollWidth-innerWidth;
         const background=getComputedStyle(body).backgroundImage;
         const headingStyle=title?getComputedStyle(title):null;
@@ -42,17 +60,23 @@ for(const size of sizes){
           documentReady:document.readyState,
           localResearchLinks:navCount,
           headerVisible:Boolean(header&&header.getBoundingClientRect().width>0),
-          imageCount:document.images.length
+          imageCount:document.images.length,
+          mainCount:document.querySelectorAll('main#main').length,
+          canonical:document.querySelector('link[rel="canonical"]')?.href,
+          indexing:document.querySelector('meta[name="robots"]')?.content,
+          sourceArticleCount:document.querySelectorAll('article[data-pagefind-body]').length
         };
       });
       expect(evidence.overflow,item.name+' overflow '+JSON.stringify(evidence)).toBeLessThanOrEqual(1);
       expect(evidence.headerVisible,item.name+' missing site header').toBe(true);
-      if(item.name!=='sanctum'){
-        await expect(page.locator('.global-header .brand-type')).toContainText('RESEARCH—');
-        await expect(page.locator('.global-header .brand-mark')).toHaveText('✦');
-      }
+      await expect(page.locator('.global-header .brand-type')).toContainText('RESEARCH—');
+      await expect(page.locator('.global-header .brand-mark svg, .global-header svg.brand-mark')).toHaveCount(1);
       expect(evidence.localResearchLinks,item.name+' lost local navigation').toBeGreaterThan(0);
       expect(evidence.text?.length).toBeGreaterThan(4);
+      expect(evidence.mainCount).toBe(1);
+      expect(evidence.indexing).toBe('index,follow');
+      expect(evidence.canonical).toBe('https://waydefu.github.io'+item.path);
+      if(item.name==='article')expect(evidence.sourceArticleCount).toBe(1);
       await testInfo.attach('g0-'+item.name+'-'+size.width+'.json',{
         body:Buffer.from(JSON.stringify(evidence,null,2)),contentType:'application/json'
       });
@@ -61,21 +85,21 @@ for(const size of sizes){
   });
 }
 
-// Capture different scene beats, not merely four separate page headers.
+// Capture four legible source-backed sections, not merely four headers.
 for(const width of [393,1440]){
-  test('G0 scroll narrative contact points at '+width+'px',async({page},testInfo)=>{
+  test('G0 homepage scroll chapters and navigation at '+width+'px',async({page},testInfo)=>{
     await page.setViewportSize({width,height:width<500?852:900});
     await page.goto(ROOT);
-    await expect(page.locator('.narrative-glass')).toBeAttached();
+    const chapters=['#home','#explore','#featured','#method'];
+    for(const chapter of chapters)await expect(page.locator(chapter)).toBeAttached();
     const max=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight);
     expect(max).toBeGreaterThan(200);
-    for(const [name,fraction] of [['arrival',0],['research',.35],['archive',.75],['ending',1]]){
-      await page.evaluate(y=>window.scrollTo(0,y),Math.round(max*fraction));
-      await page.waitForTimeout(80);
-      const scrollY=await page.evaluate(()=>window.scrollY);
-      expect(Math.abs(scrollY-Math.round(max*fraction))).toBeLessThan(4);
-      await page.screenshot({path:testInfo.outputPath('g0-sanctum-'+width+'-'+name+'.png')});
+    for(const chapter of chapters){
+      await page.locator(chapter).scrollIntoViewIfNeeded();
+      await expect(page.locator(chapter)).toBeVisible();
+      await page.screenshot({path:testInfo.outputPath('g0-home-'+width+'-'+chapter.slice(1)+'.png')});
     }
+    await expect(page.locator('#featured a[href^="/Research-/v3/research/"]')).not.toHaveCount(0);
   });
 }
 
@@ -87,9 +111,13 @@ test('G0 Android-like Chromium touch emulation: find content and collapse embedd
   });
   const page=await context.newPage();
   await page.goto(ROOT);
-  await expect(page.getByRole('heading',{name:/技術研究與實作知識庫/})).toBeVisible();
-  await expect(page.locator('.site-footer')).toContainText('RESEARCH LIBRARY');
-  await expect(page.locator('.site-footer')).not.toContainText('CONCEPT STUDY');
+  await expect(page.locator('#home h1')).toBeVisible();
+  await expect(page.locator('.global-footer')).toContainText('RESEARCH');
+  await expect(page.locator('.global-footer')).not.toContainText('CONCEPT STUDY');
+  await expect(page.locator('.mobile-menu summary')).toBeVisible();
+  await page.locator('.mobile-menu summary').tap();
+  await expect(page.locator('.mobile-menu__panel a[href="/Research-/v3/search/"]')).toBeVisible();
+  await page.locator('.mobile-menu summary').tap();
   await page.goto(ROOT+'v3/library/');
   await page.locator('#library-keyword').fill('Arctic Waters');
   await expect(page.locator('#library-result-count')).toContainText('1 /');
@@ -114,31 +142,48 @@ test('G0 reduced motion leaves reading, controls and full references usable',asy
   await expect(page.locator('#library-results li').first()).toBeVisible();
   await page.goto(ROOT+'v3/research/2026-11-universal-web-engine/10-creative-direction-and-reference-sites/');
   await expect(page.locator('.article-content')).not.toBeEmpty();
+  await expect(page.locator('.source-index summary')).toContainText('完整 33 筆');
+  await page.locator('.source-index summary').click();
   await expect(page.locator('.source-index li')).toHaveCount(33);
   expect(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
   await context.close();
 });
 
 for(const width of [320,393]){
-  test('G0 simulated mobile navigation has practical touch targets at '+width+'px',async({page})=>{
+  test('G0 simulated mobile navigation is keyboard accessible with practical touch targets at '+width+'px',async({page})=>{
     await page.setViewportSize({width,height:852});
     await page.goto(ROOT+'v3/library/');
-    const targets=await page.locator('.global-header nav a:visible').evaluateAll(links=>links.map(a=>({
+    await expect(page.getByRole('link',{name:/返回觀測所首頁/})).toHaveAttribute('href',ROOT);
+    await expect(page.locator('.desktop-nav')).toBeHidden();
+    await expect(page.locator('.mobile-menu summary')).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.skip')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#main$/);
+    await page.locator('.mobile-menu summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.mobile-menu')).toHaveAttribute('open','');
+    const targets=await page.locator('.mobile-menu__panel a:visible').evaluateAll(links=>links.map(a=>({
       label:a.textContent.trim(),width:a.getBoundingClientRect().width,height:a.getBoundingClientRect().height
     })));
-    // The masthead itself is the home link; the mobile nav needs only two actions.
-    await expect(page.getByRole('link',{name:/RESEARCH— THE OBSERVATORY.*返回天文觀測神殿首頁/})).toHaveAttribute('href','/Research-/');
-    expect(targets.length).toBe(2);
+    expect(targets.length).toBeGreaterThanOrEqual(4);
     for(const target of targets){
-      expect(target.height,target.label+' is too short to tap').toBeGreaterThanOrEqual(36);
+      expect(target.height,target.label+' is too short to tap').toBeGreaterThanOrEqual(40);
       expect(target.width,target.label+' is too narrow to tap').toBeGreaterThanOrEqual(24);
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
-    const sameRow=await page.evaluate(()=>{
-      const brand=document.querySelector('.global-header .brand').getBoundingClientRect();
-      const nav=document.querySelector('.global-header nav').getBoundingClientRect();
-      return Math.abs(brand.top-nav.top)<8;
-    });
-    expect(sameRow,'Brand and mobile navigation unexpectedly wrapped into two rows').toBe(true);
+    await page.locator('.mobile-menu__panel a[href="/Research-/v3/search/"]').click();
+    await expect(page).toHaveURL(/\/Research-\/v3\/search\//);
+    await expect(page.locator('#search-form')).toBeVisible();
   });
 }
+
+test('G0 mobile WCAG serious/critical audit across home, archive, search and original article',async({page})=>{
+  await page.setViewportSize({width:393,height:852});
+  for(const item of CASES){
+    await page.goto(item.path);
+    const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+    const blocking=results.violations.filter(v=>['serious','critical'].includes(v.impact));
+    expect(blocking.map(v=>item.name+' / '+v.id+' / '+v.nodes.map(n=>n.target.join(',')).join('|'))).toEqual([]);
+  }
+});

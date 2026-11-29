@@ -35,7 +35,7 @@ for(const width of [320,393,430]){
       expect(measured.text).toBeGreaterThanOrEqual(kind==='article'?17:16);
       expect(measured.label).toBeGreaterThanOrEqual(kind==='article'?12:kind==='library'?13:kind==='search'?14:15);
       expect(measured.title).toBeGreaterThanOrEqual(28);
-      expect(measured.bodyFont).toContain('Chiron Hei HK');
+      expect(measured.bodyFont).toContain('Noto Sans TC');
       if(width===393)await page.screenshot({path:testInfo.outputPath('mobile-hant-'+kind+'.png')});
     });
   }
@@ -65,7 +65,7 @@ test('HALOFLUX integration index keeps stable URLs while offering Traditional di
 });
 
 for(const width of [320,393,430]){
-  test('Sanctum landing mobile narrative/filters remain legible / '+width,async({page})=>{
+  test('LIMINAL FIELD home discovery remains legible / '+width,async({page})=>{
     await page.setViewportSize({width,height:852});
     await page.goto('/Research-/');
     await expect(page.locator('html')).toHaveAttribute('lang','zh-Hant-TW');
@@ -73,9 +73,9 @@ for(const width of [320,393,430]){
       const size=sel=>parseFloat(getComputedStyle(document.querySelector(sel)).fontSize);
       return {
         overflow:document.documentElement.scrollWidth-innerWidth,
-        hero:size('.hero-desc'),
-        search:size('.hero-discovery-row input'),
-        catalog:size('.vault-description')
+        hero:size('.lf-hero__description'),
+        search:size('.lf-search-form input'),
+        catalog:size('.lf-domain-links a')
       };
     });
     expect(m.overflow).toBeLessThanOrEqual(1);

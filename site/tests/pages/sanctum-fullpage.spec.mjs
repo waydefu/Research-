@@ -3,9 +3,10 @@ import { test, expect } from '@playwright/test';
 const BASE = '/Research-/v3/';
 const PREVIEW = BASE + 'atlas/sanctum/';
 
-test('Design Atlas directs visitors to the single new cinematic observatory preview', async ({ page }) => {
+test('Design Atlas preserves a truthful link to the distinct G1-01 WebGL2 preview', async ({ page }) => {
   await page.goto(BASE + 'atlas/');
-  const entry=page.getByRole('link',{name:/開啟 G1-01 新版觀測所/});
+  await expect(page.locator('.liminal-atlas-landing h1')).toContainText('每一種未來');
+  const entry=page.locator('.liminal-atlas-landing .atlas-actions a[href="'+BASE+'observatory/"]');
   await expect(entry).toHaveAttribute('href',BASE+'observatory/');
   await entry.click();
   await expect(page).toHaveURL(new RegExp('/Research-/v3/observatory/'));
@@ -159,13 +160,46 @@ test('Sanctum has multiple scroll chapters, without hijacking the page', async (
   expect(await page.evaluate(()=>getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
 });
 
-test('homepage search form navigates to an actual full-text query',async({page})=>{
+test('Liminal homepage search form navigates to an actual full-text query',async({page})=>{
   await page.setViewportSize({width:393,height:852});
   await page.goto('/Research-/');
-  const form=page.locator('.hero-discovery');
-  await expect(form.getByText('你想了解什麼？直接搜尋研究')).toBeVisible();
+  const form=page.locator('#explore .lf-search-form');
+  await expect(page.locator('#explore h2')).toContainText('研究的入口');
+  await expect(form.getByLabel('搜尋研究關鍵字')).toBeVisible();
   await form.locator('input[name="q"]').fill('網站速度');
-  await form.getByRole('button',{name:'搜尋',exact:true}).click();
+  await form.getByRole('button',{name:'前往全文搜尋'}).click();
   await expect(page).toHaveURL(/\/Research-\/v3\/search\/\?q=/);
   await expect(page.locator('#search-term')).toHaveValue('網站速度');
+});
+
+test('Liminal root retains four semantic chapters, genuine research and native scroll',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/Research-/');
+  await expect(page.locator('section[data-field-chapter]')).toHaveCount(4);
+  await expect(page.locator('.lf-chapter-nav a[href^="#"]')).toHaveCount(4);
+  await expect(page.locator('#featured a[href^="/Research-/v3/research/"]')).toHaveCount(6);
+  await expect(page.locator('#explore .lf-domain-links a[href*="/domains/"]')).toHaveCount(6);
+  expect(await page.evaluate(()=>getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
+  const max=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight);
+  expect(max).toBeGreaterThan(900);
+  await page.locator('.lf-chapter-nav a[href="#method"]').click();
+  await expect(page).toHaveURL(/#method$/);
+  // Anchor links use native smooth scrolling; wait for that transition to
+  // settle rather than sampling the in-flight position immediately.
+  const methodTop=()=>page.locator('#method').evaluate(el=>el.getBoundingClientRect().top);
+  await expect.poll(methodTop).toBeLessThan(180);
+  expect(await methodTop()).toBeGreaterThanOrEqual(-120);
+});
+
+test('Liminal homepage remains readable and actionable without JavaScript',async({browser})=>{
+  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:393,height:852}});
+  const page=await context.newPage();
+  await page.goto('/Research-/');
+  await expect(page.locator('#home h1')).toBeVisible();
+  await expect(page.locator('#explore .lf-search-form input[name="q"]')).toBeVisible();
+  await expect(page.locator('#featured a[href^="/Research-/v3/research/"]').first()).toBeVisible();
+  await expect(page.locator('#method h2')).toBeVisible();
+  await expect(page.locator('[data-liminal-field] .liminal-field__fallback')).toHaveCount(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+  await context.close();
 });
