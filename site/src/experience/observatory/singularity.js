@@ -6,14 +6,19 @@ const UNIFORMS=['uRes','uTime','uPointer','uPhase','uTheme','uOctaves','uDebris'
 
 function compile(gl,type,source){
   const shader=gl.createShader(type);
-  gl.shaderSource(shader,source);
-  gl.compileShader(shader);
-  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){
-    const log=gl.getShaderInfoLog(shader)||'unknown error';
+  if(!shader)throw new Error('Unable to allocate shader');
+  try{
+    gl.shaderSource(shader,source);
+    gl.compileShader(shader);
+    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){
+      const log=gl.getShaderInfoLog(shader)||'unknown error';
+      throw new Error('Shader compile failed: '+log.slice(0,240));
+    }
+    return shader;
+  }catch(error){
     gl.deleteShader(shader);
-    throw new Error('Shader compile failed: '+log.slice(0,240));
+    throw error;
   }
-  return shader;
 }
 
 export function createSingularity(canvas,{theme='aurum',tier='high'}={}){
@@ -23,16 +28,29 @@ export function createSingularity(canvas,{theme='aurum',tier='high'}={}){
   });
   if(!gl)throw new Error('WebGL2 is not available');
   const program=gl.createProgram();
-  const vertex=compile(gl,gl.VERTEX_SHADER,VERTEX_SOURCE);
-  const fragment=compile(gl,gl.FRAGMENT_SHADER,FRAGMENT_SOURCE);
-  gl.attachShader(program,vertex);gl.attachShader(program,fragment);
-  gl.linkProgram(program);
-  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){
-    throw new Error('Program link failed: '+(gl.getProgramInfoLog(program)||'').slice(0,240));
-  }
-  gl.useProgram(program);
+  if(!program)throw new Error('Unable to allocate program');
+  let vertex,fragment;
   const loc={};
-  for(const name of UNIFORMS)loc[name]=gl.getUniformLocation(program,name);
+  try{
+    vertex=compile(gl,gl.VERTEX_SHADER,VERTEX_SOURCE);
+    fragment=compile(gl,gl.FRAGMENT_SHADER,FRAGMENT_SOURCE);
+    gl.attachShader(program,vertex);gl.attachShader(program,fragment);
+    gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS)){
+      throw new Error('Program link failed: '+(gl.getProgramInfoLog(program)||'').slice(0,240));
+    }
+    gl.detachShader(program,vertex);gl.detachShader(program,fragment);
+    gl.useProgram(program);
+    for(const name of UNIFORMS)loc[name]=gl.getUniformLocation(program,name);
+  }catch(error){
+    gl.useProgram(null);
+    gl.deleteProgram(program);
+    throw error;
+  }finally{
+    // Do not retain compiled shader objects after linking or on a failed build.
+    if(vertex)gl.deleteShader(vertex);
+    if(fragment)gl.deleteShader(fragment);
+  }
 
   let themeName=THEMES[theme]?theme:'aurum';
   let tierName=QUALITY_TIERS[tier]?tier:'high';
@@ -50,7 +68,9 @@ export function createSingularity(canvas,{theme='aurum',tier='high'}={}){
     if(w!==width||h!==height){
       width=w;height=h;canvas.width=w;canvas.height=h;
       gl.viewport(0,0,w,h);
+      return true;
     }
+    return false;
   }
 
   function draw({time=0,phase=1,pointerX=0,pointerY=0}={}){
@@ -67,6 +87,7 @@ export function createSingularity(canvas,{theme='aurum',tier='high'}={}){
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
 
+  let disposed=false;
   return {
     resize,draw,
     setTheme(name){if(THEMES[name])themeName=name;},
@@ -75,7 +96,8 @@ export function createSingularity(canvas,{theme='aurum',tier='high'}={}){
     get tier(){return tierName;},
     get size(){return {width,height};},
     dispose(){
-      gl.deleteProgram(program);gl.deleteShader(vertex);gl.deleteShader(fragment);
+      if(disposed)return;
+      disposed=true;gl.useProgram(null);gl.deleteProgram(program);
     }
   };
 }

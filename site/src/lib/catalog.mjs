@@ -37,17 +37,23 @@ const documents = SOURCES.flatMap(({ collection, folder }) => {
   });
 }).map(enrichResearch).sort((a, b) => a.file.localeCompare(b.file, 'zh-TW'));
 const byFile = new Map(documents.map(d => [d.file, d]));
+const byHref = new Map(documents.map(d => [d.href, d]));
+const byId = new Map(documents.map(d => [d.collection + ':' + d.id, d]));
+const byDomain = new Map();
 const byText = new Map();
 for (const d of documents) {
+  if (!byDomain.has(d.group)) byDomain.set(d.group, []);
+  byDomain.get(d.group).push(d);
   const key = d.text.replace(/\r\n/g, '\n').trim();
   if (!byText.has(key)) byText.set(key, []);
   byText.get(key).push(d);
 }
-export const allDocs = () => documents;
-export const getDoc = (collection, id) => documents.find(d => d.collection === collection && d.id === id);
+export const allDocs = () => documents.slice();
+export const getDoc = (collection, id) => byId.get(collection + ':' + id);
 export const findDocBySource = file => {
   const p = slash(file?.path || '').replaceAll('\\', '/');
-  const direct = documents.find(d => p.endsWith('/' + d.file));
+  const direct = byFile.get(p) || byFile.get(slash(relative(ROOT, resolve(p))))
+    || documents.find(d => p.endsWith('/' + d.file));
   if (direct) return direct;
   const key = String(file || '').replace(/\r\n/g, '\n').trim();
   const matching = byText.get(key) || [];
@@ -67,27 +73,56 @@ export const resolveLocal = (doc, rawUrl) => {
       return { kind: 'pass', url: rawUrl };
     }
   }
-  const [beforeHash, hash = ''] = rawUrl.split('#', 2);
-  const [pathname, query = ''] = beforeHash.split('?', 2);
-  const rootPath = pathname.startsWith('/') ? pathname.slice(1) : posix.normalize(posix.join(posix.dirname(doc.file), decodeURIComponent(pathname)));
+  const suffixAt = rawUrl.search(/[?#]/);
+  const pathname = suffixAt < 0 ? rawUrl : rawUrl.slice(0, suffixAt);
+  const suffix = suffixAt < 0 ? '' : rawUrl.slice(suffixAt);
+  const rootPath = pathname.startsWith('/') ? decodeURIComponent(pathname.slice(1))
+    : pathname ? posix.join(posix.dirname(doc.file), decodeURIComponent(pathname)) : doc.file;
   const normalized = posix.normalize(rootPath);
   if (normalized.startsWith('../') || normalized === '..') throw new Error('連結越出 Repo: ' + doc.file + ' -> ' + rawUrl);
   if (normalized === 'docs/governance/THREAT-MODEL.md') return { kind: 'plain', url: '（未公開於網站）' };
   const target = byFile.get(normalized) || byFile.get(posix.join(normalized, 'README.md'));
-  if (target) return { kind: 'pass', url: target.href + (hash ? '#' + hash : '') };
+  if (target) return { kind: 'pass', url: target.href + suffix };
   if (!existsSync(join(ROOT, normalized))) throw new Error('壞連結: ' + doc.file + ' -> ' + rawUrl);
-  if (/\.(?:svg|png|jpe?g|webp|gif)$/i.test(normalized)) return { kind: 'pass', url: BASE + 'source-assets/' + encodePath(normalized) + (query ? '?' + query : '') + (hash ? '#' + hash : '') };
+  if (/\.(?:svg|png|jpe?g|webp|gif)$/i.test(normalized)) return { kind: 'pass', url: BASE + 'source-assets/' + encodePath(normalized) + suffix };
   return { kind: 'plain', url: normalized };
 };
-export const linksFrom = doc => {
+// The public document graph models unique source-to-source relationships, not
+// citation frequency. Resolve every link once per source (retaining first-seen
+// order), then use identical outgoing/incoming indices for every article page.
+const sourceTargets = doc => {
   const withoutFences = doc.text.replace(/^`{3}[^\n]*\n[\s\S]*?^`{3}\s*$/gm, '');
-  return [...withoutFences.matchAll(/!?\[[^\]]*\]\((<?[^\s)]+>?)/g)].map(x => x[1].replace(/^<|>$/g, '')).flatMap(url => {
-    try { const out = resolveLocal(doc, url); return documents.filter(d => out.url?.startsWith(d.href)).map(d => d.file); } catch { return []; }
-  });
+  const targets = new Set();
+  for (const match of withoutFences.matchAll(/!?\[[^\]]*\]\((<?[^\s)]+>?)/g)) {
+    try {
+      const out = resolveLocal(doc, match[1].replace(/^<|>$/g, ''));
+      const target = out.kind === 'pass' && byHref.get(out.url?.split(/[?#]/, 1)[0]);
+      if (target) targets.add(target.file);
+    } catch { /* The preflight gate reports malformed or broken source URLs. */ }
+  }
+  return [...targets];
 };
-export const backlinks = doc => documents.filter(other => other.file !== doc.file && linksFrom(other).includes(doc.file));
-export const domains = () => [...new Set(documents.map(d => d.group))];
-export const domainDocs = domain => documents.filter(d => d.group === domain);
+let linkIndex;
+const getLinkIndex = () => {
+  if (linkIndex) return linkIndex;
+  const outgoing = new Map(), incoming = new Map();
+  for (const doc of documents) {
+    const targets = sourceTargets(doc);
+    outgoing.set(doc.file, targets);
+    for (const target of targets) {
+      if (target === doc.file) continue;
+      if (!incoming.has(target)) incoming.set(target, []);
+      incoming.get(target).push(doc);
+    }
+  }
+  linkIndex = { outgoing, incoming };
+  return linkIndex;
+};
+export const linksFrom = doc => byFile.get(doc.file) === doc
+  ? getLinkIndex().outgoing.get(doc.file).slice() : sourceTargets(doc);
+export const backlinks = doc => (getLinkIndex().incoming.get(doc.file) || []).slice();
+export const domains = () => [...byDomain.keys()];
+export const domainDocs = domain => (byDomain.get(domain) || []).slice();
 export const graph = () => ({
   nodes: documents.map(d => ({ id: d.file, title: d.title, group: d.group, url: d.href })),
   edges: documents.flatMap(d => linksFrom(d).map(to => ({ from: d.file, to })))

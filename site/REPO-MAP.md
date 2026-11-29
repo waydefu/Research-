@@ -43,6 +43,7 @@
 | 公開技術正文、歷史原文與全量初篩 | `site/src/lib/public-articles.mjs` | `site/src/lib/public-content-audit.mjs`、`site/scripts/audit-public-content.mjs` | `site/tests/public-articles.test.mjs`、`site/tests/pages/public-articles.spec.mjs` |
 | 歷史原始研究的證據分級、採用限制與讀者提示 | `site/src/lib/source-review.mjs` | `site/P1-ISSUE59-REVIEW.json`、`site/P1-ISSUE59-REVIEW.md` | `site/tests/issue59-source-review.test.mjs`、`site/tests/pages/research-discovery.spec.mjs`；核對來源 Blob SHA 且不可把局部查證當全文通過 |
 | 典藏、篩選、全文 | `site/src/pages/library/index.astro` | `site/src/pages/domains/[domain].astro`、`site/src/pages/[collection]/[...slug].astro`、`site/src/pages/search.astro` | `site/tests/pages/research-discovery.spec.mjs` |
+| 網站搜尋狀態、索引載入、分頁與錯誤復原 | `site/src/pages/search.astro` | `site/src/experience/search/controller.js`（公開與歷史索引分開按需載入；舊非同步查詢不覆蓋目前結果） | `site/tests/search-controller.test.mjs`、`site/tests/browser/search-reliability.spec.mjs`；索引或分頁錯誤不隱藏所有研究入口 |
 | Sanctum 首頁、單一 Astro 組裝 | `site/scripts/unify-home.mjs` | `site/public/atlas/sanctum/index.html`、`site/scripts/verify-pages-bundle.mjs` | `site/tests/pages/unified-home.spec.mjs`；舊 V2 只保留導向研究館的轉址 |
 | Astro 建置、Pagefind、CI | `site/package.json` | `site/scripts/preflight.mjs`、`site/scripts/postbuild-verify.mjs` | `.github/workflows/v3-p0-build.yml` 和 `.github/workflows/publish-showcase.yml` 的 paths 過濾不能等同每 PR 必觸發 |
 | 離線研究索引／舊資料 | `scripts/research_search.py` | `docs/governance/REPO-TOOLING.md`、`site/src/pages/graph.json.ts` | `tests/test_research_search.py`，索引必須和 HEAD／內容 SHA 一致 |
