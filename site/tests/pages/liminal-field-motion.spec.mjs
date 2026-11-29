@@ -21,9 +21,20 @@ async function expectCanvasReady(page) {
 async function installStrokeProbe(page) {
   await page.addInitScript(() => {
     window.__liminalTestStrokeCount = 0;
+    window.__liminalTestContext = null;
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (...args) {
+      const context = originalGetContext.apply(this, args);
+      if (args[0] === '2d' && this.hasAttribute('data-liminal-canvas')) {
+        window.__liminalTestContext = context;
+      }
+      return context;
+    };
     const original = CanvasRenderingContext2D.prototype.stroke;
     CanvasRenderingContext2D.prototype.stroke = function (...args) {
-      if (this.canvas?.matches('[data-liminal-canvas]')) window.__liminalTestStrokeCount++;
+      // Capture the target context once on getContext(). One identity check per
+      // real stroke replaces thousands of live DOM selector queries per second.
+      if (this === window.__liminalTestContext) window.__liminalTestStrokeCount++;
       return original.apply(this, args);
     };
   });
