@@ -642,6 +642,37 @@
       ],
       "externallyVerifiedAllClaims": false,
       "benchmarkStatus": "NOT_RUN"
+    },
+    {
+      "path": "research/2026-11-universal-web-engine/47-dinggao-free-ui-motion-components.md",
+      "sourceBlobSha": "68f298893298a705fef160d5a60d865f87601284",
+      "sourceRevision": "e9d03c1c52517d078f30c00a62aba82305d973af",
+      "reviewedOn": "2026-12-07",
+      "verifiedScope": "核對作者網站清單、公開 GitHub 固定 commit 及 LICENSE，靜態檢視 12 個 HTML 及設計筆記的檔案大小、context 初始化、Shader／Canvas、指標事件、時間更新與工作台調整訊息。",
+      "publicNotice": "12 個公開元件受固定版本 MIT 授權；Pro 另有商業授權。所述技術為固定版本的靜態分析，未執行上游頁面，未量測 FPS／功耗或確認所有宿主相容性；採用方式及驗收門檻是研究建議。",
+      "remainingWork": "逐件執行隔離原型及網路與互動檢查，驗證真實業務狀態、鍵盤／觸控／降低動態、訊息來源限制、生命週期及 WebGL2 失效回退，再於目標裝置測量幀時間、記憶體與功耗。移植或散布時重新確認 MIT 及第三方素材權利。",
+      "knownSources": [
+        "https://github.com/VaneAi888/dinggao-ui/blob/2e40511bdd1ecd35f1777efdffe5926946b95c52/LICENSE",
+        "https://github.com/VaneAi888/dinggao-ui/blob/2e40511bdd1ecd35f1777efdffe5926946b95c52/README.md",
+        "https://dinggao.design/library",
+        "https://dinggao.design/liquid-glass",
+        "https://x.com/VaneAILab/status/2129450720747466978",
+        "https://teapawt.net/VaneAILab/article/2129450720747466978",
+        "https://github.com/VaneAi888/dinggao-ui/blob/2e40511bdd1ecd35f1777efdffe5926946b95c52/components/01-liquid-dock/index.html",
+        "https://github.com/VaneAi888/dinggao-ui/blob/2e40511bdd1ecd35f1777efdffe5926946b95c52/components/02-specular-command/index.html",
+        "https://github.com/VaneAi888/dinggao-ui/blob/2e40511bdd1ecd35f1777efdffe5926946b95c52/components/03-segmented-capsule/index.html",
+        "https://github.com/VaneAi888/dinggao-ui/blob/2e40511bdd1ecd35f1777efdffe5926946b95c52/components/04-damped-dial/index.html",
+        "https://github.com/VaneAi888/dinggao-ui/blob/2e40511bdd1ecd35f1777efdffe5926946b95c52/components/05-liquid-magnifier/index.html",
+        "https://github.com/VaneAi888/dinggao-ui/blob/2e40511bdd1ecd35f1777efdffe5926946b95c52/components/06-dynamic-island/index.html",
+        "https://github.com/VaneAi888/dinggao-ui/blob/2e40511bdd1ecd35f1777efdffe5926946b95c52/components/07-dual-droplet/index.html",
+        "https://github.com/VaneAi888/dinggao-ui/blob/2e40511bdd1ecd35f1777efdffe5926946b95c52/components/08-vernier-scrubber/index.html",
+        "https://github.com/VaneAi888/dinggao-ui/blob/2e40511bdd1ecd35f1777efdffe5926946b95c52/components/09-fluid-toggle/index.html",
+        "https://github.com/VaneAi888/dinggao-ui/blob/2e40511bdd1ecd35f1777efdffe5926946b95c52/components/10-gyro-resonator/index.html",
+        "https://github.com/VaneAi888/dinggao-ui/blob/2e40511bdd1ecd35f1777efdffe5926946b95c52/components/11-liquid-pill/index.html",
+        "https://github.com/VaneAi888/dinggao-ui/blob/2e40511bdd1ecd35f1777efdffe5926946b95c52/components/12-harmonic-wave/index.html"
+      ],
+      "externallyVerifiedAllClaims": false,
+      "benchmarkStatus": "NOT_RUN"
     }
   ]
 }

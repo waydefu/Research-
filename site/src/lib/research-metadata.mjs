@@ -3,6 +3,10 @@ import {REVIEWED_DOCUMENTS} from './research-taxonomy.mjs';
 import {EDITORIAL_LEADS} from './research-leads.mjs';
 // Editorial metadata overlay. The original Markdown is never rewritten.
 export const CURATED = {
+  'research/2026-11-universal-web-engine/47-dinggao-free-ui-motion-components.md': {
+    creator:{label:'Vane／Dinggao 官方開源專案',url:'https://github.com/VaneAi888/dinggao-ui'},
+    demos:[{label:'Dinggao 作者元件工作台',url:'https://dinggao.design/library',note:'官網 12 個 MIT 免費元件與 Pro 預覽清單；僅原站連結，未逐頁操作或核准嵌入'}]
+  },
   "research/2026-11-startup-animation/02-dsh-boot-animation-handoff-and-fallback.md": {creator:{label:"lxj5820／dsh-boot-animation 上游儲存庫",url:"https://github.com/lxj5820/dsh-boot-animation"},demos:[]},
   "research/2026-11-startup-animation/03-dsh-550c-splash-timeline-and-first-frame.md": {creator:{label:"Ziyang Song／dsh-550c-boot 插件作者",url:"https://github.com/yannicksong0106/dsh-550c-boot"},demos:[]},
   "research/2026-11-startup-animation/04-haloflux-beat-canvas-light-rings.md": {creator:{label:"Ryder191／HALOFLUX 原作者",url:"https://github.com/Ryder191/haloflux"},demos:[]},
