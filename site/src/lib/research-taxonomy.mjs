@@ -570,6 +570,7 @@ const raw = {
     ["SOURCES.md", "資料來源與研究索引", "開機動畫研究出處：四專案原始碼與媒體授權", ["來源索引","授權","GitHub","動畫","AOSP"]]
   ],
   "research/2026-11-universal-web-engine": [
+    ["47-dinggao-free-ui-motion-components.md","創意前端工具與函式庫","Dinggao：12 個 MIT UI 動效元件與光學阻尼技術",["Dinggao","UI 動效","WebGL2","Canvas 2D","SDF","液態玻璃","MIT","阻尼"]],
     ["45-layered-vegetation-overdraw-diagnostics.md","3D 資產與幾何最佳化","密集植被渲染：逐層消融、透明過繪與畫質驗收",["WebGPU","LOD","Overdraw","Alpha-to-coverage","GPU"]],
     ["46-rust-wgpu-hybrid-procedural-rendering.md","即時 3D 渲染與 Shader","純程式 3D 的混合架構：Rust、wgpu、WebGPU 與 Wasm",["Rust","wgpu","WebGPU","Wasm","WGSL"]],
     [
