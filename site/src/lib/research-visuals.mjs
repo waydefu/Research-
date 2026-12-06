@@ -21,6 +21,7 @@ export function motifFor(doc){
   const title=String(doc.publicTitle||'');
   // Source-specific diagrams for cross-project engineering research.
   if(/13-context-compiler-and-governance-drift\.md$/.test(file))return 'flow';
+  if(/48-high-fidelity-ui-motion-landscape\.md$/.test(file))return 'shader-layers';
   if(/14-failure-atomicity-and-verifiable-publication\.md$/.test(file))return 'servers';
   if(/45-layered-vegetation-overdraw-diagnostics\.md$/.test(file))return 'visibility';
   if(/46-rust-wgpu-hybrid-procedural-rendering\.md$/.test(file))return 'container';
@@ -171,6 +172,12 @@ export function renderResearchArt(doc){
     drawing=circ(359,164,13)+circ(359,164,51)+circ(359,164,91)+
       circ(359,164,132)+line(260,164,455,164)+
       polygon('359,150 370,166 359,184 348,166');
+  }else if(sym==='shader-layers'){
+    // Original schematic: three material/effect input layers converge into a composited renderer.
+    drawing=Array.from({length:3},(_,i)=>rect(218,78+i*60,91,44,6)+
+      line(309,100+i*60,362,160)+line(232,110+i*60,285,110+i*60)).join('')+
+      polygon('362,135 397,160 362,185 327,160')+line(397,160,426,160)+
+      rect(426,97,104,126,8)+circ(478,151,27)+line(448,200,508,200);
   }else if(sym==='visibility'){
     // Original rendering diagram: a camera frustum intersects several independent render cells.
     drawing=polygon('217,223 292,94 465,94 528,223')+
