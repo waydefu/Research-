@@ -1,6 +1,7 @@
 // Editorial introductions only. Each entry is tied to one real source path, not an inferred fact.
 // Preserve original Markdown, source provenance, author and demos. Do not claim external testing.
 export const EDITORIAL_LEADS = Object.freeze({
+  "research/2026-11-universal-web-engine/47-dinggao-free-ui-motion-components.md": "整理 Dinggao 公開 MIT 授權的十二種微互動：液態玻璃折射、平滑距離場融合、精密刻度、阻尼與立體投影。逐件核對固定版本原始碼、連結與採用門檻，說明示意動畫與真實功能的差異；未執行來源頁面或量測 FPS、功耗。",
   "research/2026-11-agent-repository-operations/13-context-compiler-and-governance-drift.md": "說明如何將長期代理協作拆成單一規則真值、任務上下文編譯、條件式資料載入與獨立審查，並以版本來源、正負測試和交接快照阻止規則漂移。適合多宿主或長期維護情境；未量測實際 Token 節省。",
   "research/2026-11-agent-repository-operations/14-failure-atomicity-and-verifiable-publication.md": "比較原子寫入、子程序輸出收尾、資料保全、版本衝突防護與外部發布讀回等可靠性模式，並設計故障注入和資源上限測試。區分命令成功、資料持久化與生產驗收；尚未重新執行來源案例的測試。",
   "research/2026-11-universal-web-engine/45-layered-vegetation-overdraw-diagnostics.md": "解析密集植被如何透過逐層停繪、固定鏡頭、草片透明區裁切、深度寫入與視錐剔除找出效能瓶頸，同時維持母版輪廓和光影一致性。公開案例的手機數據僅為來源記錄，最佳化後的真機成效仍未驗證。",
