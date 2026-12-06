@@ -20,6 +20,7 @@ export function motifFor(doc){
   const file=String(doc.file||'');
   const title=String(doc.publicTitle||'');
   // Source-specific diagrams for cross-project engineering research.
+  if(/47-dinggao-free-ui-motion-components\.md$/.test(file))return 'optical-motion';
   if(/13-context-compiler-and-governance-drift\.md$/.test(file))return 'flow';
   if(/14-failure-atomicity-and-verifiable-publication\.md$/.test(file))return 'servers';
   if(/45-layered-vegetation-overdraw-diagnostics\.md$/.test(file))return 'visibility';
@@ -161,6 +162,13 @@ export function renderResearchArt(doc){
     drawing=rect(212,72,295,169,10)+rect(230,91,260,132,4)+
       line(244,105,468,105)+line(235,220,487,220)+
       polygon('336,138 382,158 336,178')+circ(478,112,9);
+  }else if(sym==='optical-motion'){
+    // Original optics/motion schematic: input rays bend through two boundary curves into a readout.
+    drawing=rect(214,75,306,184,8)+
+      '<path d="M324 88 Q278 166 324 245 M380 88 Q426 166 380 245" '+stroke+'/>'+
+      [120,150,180,210].map((y,i)=>line(232,y,306,y)+line(306,y,396,166+(i-1.5)*12)+line(396,166+(i-1.5)*12,493,166+(i-1.5)*12)).join('')+
+      Array.from({length:9},(_,i)=>line(242+i*30,250,242+i*30,i%4===0?231:241)).join('')+
+      circ(352,166,12);
   }else if(sym==='ringfield'){
     drawing=Array.from({length:4},(_,i)=>circ(360,156,42+i*26)).join('')+
       Array.from({length:8},(_,i)=>{
