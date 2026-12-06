@@ -32,6 +32,10 @@
 | **資訊系統工程** | [系統分析與設計](research/2026-11-systems-analysis-design/README.md) | SDLC、商業可行性、WBS、排程與風險 |
 | **資訊安全** | [原則、實體保護與數位身分](research/2026-11-information-security/README.md) | CIA、威脅分析、資料復原、身分驗證與安全指引；原始參考 PDF 不在公開 Repo 散布 |
 
+## 2026-12-07｜高質感 UI 動效資源
+
+[光學材質、共享 WebGL 與 Shader 選型圖譜](research/2026-11-universal-web-engine/48-high-fidelity-ui-motion-landscape.md)：八個新候選與三個既有來源的定位，包含固定版本授權、採用門檻與原站連結；不匯入第三方元件，未測量上游效能。
+
 ## 2026-11-24｜跨專案工程研究增補
 
 | 主題 | 研究入口 |

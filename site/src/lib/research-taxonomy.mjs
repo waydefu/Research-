@@ -572,6 +572,7 @@ const raw = {
   "research/2026-11-universal-web-engine": [
     ["45-layered-vegetation-overdraw-diagnostics.md","3D 資產與幾何最佳化","密集植被渲染：逐層消融、透明過繪與畫質驗收",["WebGPU","LOD","Overdraw","Alpha-to-coverage","GPU"]],
     ["46-rust-wgpu-hybrid-procedural-rendering.md","即時 3D 渲染與 Shader","純程式 3D 的混合架構：Rust、wgpu、WebGPU 與 Wasm",["Rust","wgpu","WebGPU","Wasm","WGSL"]],
+    ["48-high-fidelity-ui-motion-landscape.md","創意前端工具與函式庫","高質感 UI 動效資源：光學材質、共享 WebGL 與 Shader 選型",["ApexPhase", "Canvas UI", "Atelier UI", "AnimatedWebs", "Meshh", "Shaders", "Animshelf", "Shadercn", "UI 動效", "WebGL", "WebGPU", "液態玻璃", "授權"]],
     [
       "01-framework-selection.md",
       "Web 框架與技術選型",
